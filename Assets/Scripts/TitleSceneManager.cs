@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace ARDomDash
@@ -68,7 +69,7 @@ namespace ARDomDash
             float t = (Mathf.Cos(elapsed * 1f + (float)Math.PI) + 1f) / 2f;
             float x = Mathf.Lerp(effectStartX, effectStopX, t);
 
-            Debug.Log($"effectStartTime: {effectStartTime} elapsed: {elapsed} t: {t}, x: {x} startX: {effectStartX} stopX: {effectStopX} width: {tapToPlayText.rectTransform.rect.width}");
+            // Debug.Log($"effectStartTime: {effectStartTime} elapsed: {elapsed} t: {t}, x: {x} startX: {effectStartX} stopX: {effectStopX} width: {tapToPlayText.rectTransform.rect.width}");
 
             effectSquare.rectTransform.anchoredPosition = new Vector2(x, effectSquare.rectTransform.anchoredPosition.y);
             effectSquare.gameObject.SetActive(true);
@@ -78,6 +79,8 @@ namespace ARDomDash
         {
             // Handle tap event to start the game
             Debug.Log("Screen Tapped - Starting Game");
+
+            SceneManager.LoadScene("GameScene");
         }
     }
 }

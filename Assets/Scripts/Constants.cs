@@ -4,6 +4,6 @@ namespace ARDomDash
 {
     public static class Constants
     {
-        public const string BuildId = "202510262151";
+        public const string BuildId = "202510280757";
     }
 } 

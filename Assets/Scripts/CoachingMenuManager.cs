@@ -16,17 +16,27 @@ namespace ARDomDash
     /// </summary>
     public class CoachingMenuManager : MonoBehaviour
     {
+        [Tooltip("Reference to the object that implements GameManager logic.")]
         [SerializeField]
-        [Tooltip("Button that opens the create menu.")]
-        Button m_CreateButton;
+        private GameManager _gameManager;
 
-        /// <summary>
-        /// Button that opens the create menu.
-        /// </summary>
-        public Button createButton
+        [Tooltip("The Play Button to start playing.")]
+        [SerializeField]
+        private Button _playButton;
+
+        public Button PlayButton
         {
-            get => m_CreateButton;
-            set => m_CreateButton = value;
+            get => _playButton;
+            set => _playButton = value;
+        }
+
+        [Tooltip("The Debug button to show and hide the debug menu.")]
+        [SerializeField]
+        private Button _debugButton;
+        public Button DebugButton
+        {
+            get => _debugButton;
+            set => _debugButton = value;
         }
 
         [SerializeField]
@@ -229,7 +239,8 @@ namespace ARDomDash
         /// </summary>
         void OnEnable()
         {
-            m_CreateButton.onClick.AddListener(ShowMenu);
+            // _playButton.onClick.AddListener(ShowHideDebugMenu);
+            _debugButton.onClick.AddListener(ShowHideDebugMenu);
             m_CancelButton.onClick.AddListener(HideMenu);
             m_DeleteButton.onClick.AddListener(DeleteFocusedObject);
             m_PlaneManager.trackablesChanged.AddListener(OnPlaneChanged);
@@ -241,7 +252,6 @@ namespace ARDomDash
         void OnDisable()
         {
             m_ShowObjectMenu = false;
-            m_CreateButton.onClick.RemoveListener(ShowMenu);
             m_CancelButton.onClick.RemoveListener(HideMenu);
             m_DeleteButton.onClick.RemoveListener(DeleteFocusedObject);
             m_PlaneManager.trackablesChanged.RemoveListener(OnPlaneChanged);
@@ -304,7 +314,6 @@ namespace ARDomDash
             else
             {
                 m_IsPointerOverUI = false;
-                m_CreateButton.gameObject.SetActive(true);
                 m_DeleteButton.gameObject.SetActive(m_InteractionGroup?.focusInteractable != null);
             }
 
@@ -312,6 +321,10 @@ namespace ARDomDash
             {
                 m_IsPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(-1);
             }
+
+            // If the plane is active, show the play button
+            _playButton.gameObject.SetActive(_gameManager.PlaneActive);
+            _debugButton.gameObject.SetActive(true);
         }
 
         /// <summary>
@@ -461,10 +474,11 @@ namespace ARDomDash
 
         void InitializeDebugMenuOffsets()
         {
-            if (m_CreateButton.TryGetComponent<RectTransform>(out var buttonRect))
-                m_ObjectButtonOffset = new Vector2(0f, buttonRect.anchoredPosition.y + buttonRect.rect.height + 10f);
-            else
-                m_ObjectButtonOffset = new Vector2(0f, 200f);
+            // if (m_CreateButton.TryGetComponent<RectTransform>(out var buttonRect))
+            //     m_ObjectButtonOffset = new Vector2(0f, buttonRect.anchoredPosition.y + buttonRect.rect.height + 10f);
+            // else
+            //     m_ObjectButtonOffset = new Vector2(0f, 200f);
+            m_ObjectButtonOffset = new Vector2(0f, 200f);
 
             if (m_ObjectMenu.TryGetComponent<RectTransform>(out var menuRect))
                 m_ObjectMenuOffset = new Vector2(0f, menuRect.anchoredPosition.y + menuRect.rect.height + 10f);

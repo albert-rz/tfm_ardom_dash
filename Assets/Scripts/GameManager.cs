@@ -17,8 +17,19 @@ namespace ARDomDash
         [SerializeField]
         private ObjectSpawner spawner;
 
-        private GameState state = GameState.Scanning;
-        private bool planeActive = false;
+        private GameState _currentState = GameState.Scanning;
+
+        public GameState CurrentState
+        {
+            get => _currentState;
+        }
+
+        private bool _planeActive = false;
+
+        public bool PlaneActive
+        {
+            get => _planeActive;
+        }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         private void Start()
@@ -29,13 +40,13 @@ namespace ARDomDash
         // Update is called once per frame
         private void Update()
         {
-            switch (state)
+            switch (_currentState)
             {
                 case GameState.Scanning:
-                    planeActive = GameObject.FindWithTag("ReferencePlane") != null;
+                    _planeActive = GameObject.FindWithTag("ReferencePlane") != null;
                     // Debug.Log($"Plane active: {planeActive} Num objects to spawn: {spawner.objectPrefabs.Count} Contains prefab: {spawner.objectPrefabs.Contains(planePrefab)}");
 
-                    if (planeActive)
+                    if (_planeActive)
                     {
                         spawner.objectPrefabs.Clear();
                     }

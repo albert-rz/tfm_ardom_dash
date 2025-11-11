@@ -325,5 +325,12 @@ namespace ARDomDash
             }
 
         }
+        
+        // My modifications
+        private void Start()
+        {
+            // Automatically start coaching on start
+            StartCoaching();
+        }
     }
 }

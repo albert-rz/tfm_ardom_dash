@@ -31,29 +31,6 @@ namespace ARdomDash
             get => _planeActive;
         }
 
-        // Settings related attributes
-        private bool _musicEnabled = false;
-        public bool MusicEnabled
-        {
-            get => _musicEnabled;
-            set
-            {
-                _musicEnabled = value;
-                Debug.Log($"Music enabled: {_musicEnabled}");
-            }
-        }
-
-        private bool _soundEffectsEnabled = false;
-        public bool SoundEffectsEnabled
-        {
-            get => _soundEffectsEnabled;
-            set
-            {
-                _soundEffectsEnabled = value;
-                Debug.Log($"Sound effects enabled: {_soundEffectsEnabled}");
-            }
-        }
-
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         private void Start()
         {

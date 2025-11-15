@@ -6,9 +6,7 @@ namespace ARdomDash
 {
     public class SettingsManager : MonoBehaviour
     {
-        [Tooltip("Reference to the GameManager.")]
-        [SerializeField]
-        GameManager _gameManager;
+        public GameSettings settings;
 
         [Tooltip("The Options button to enable once the greeting prompt is dismissed.")]
         [SerializeField]
@@ -18,26 +16,43 @@ namespace ARdomDash
         [SerializeField]
         GameObject _optionsModal;
 
-        // [Tooltip("Toogle-like button to enable/disable music.")]
+        [Tooltip("Toogle-like button object to enable/disable music.")]
+        [SerializeField]
+        GameObject _musicToogleButton;
+
         // [SerializeField]
-        // Button _musicToogleButton;
+        // ToogleButton _mToogleButton;
 
+        [Tooltip("Toogle-like button objectto enable/disable sound effects.")]
         [SerializeField]
-        ToogleButton _mToogleButton;
-
-        [Tooltip("Toogle-like button to enable/disable sound effects.")]
-        [SerializeField]
-        Button _effectsTootleButton;
+        GameObject _effectsTootleButton;
 
         private void OnEnable()
         {
             _optionsButton.gameObject.SetActive(true);
 
             _optionsButton.onClick.AddListener(ShowHideOptionsModal);
-            // _musicToogleButton.onClick.AddListener(ToggleMusic);
-            _effectsTootleButton.onClick.AddListener(ToggleSoundEffects);
 
-            _mToogleButton.AddExternalAction(ToggleMusic);
+            // _musicToogleButton.onClick.AddListener(
+            //     () => {
+            //         settings.musicEnabled = !settings.musicEnabled;
+            //     }
+            // );
+            _musicToogleButton.GetComponent<Button>().onClick.AddListener(
+                () => {
+                    settings.musicEnabled = !settings.musicEnabled;
+                    _musicToogleButton.GetComponentInChildren<Slider>().value = settings.musicEnabled ? 1 : 0;
+                }
+            );
+
+            _effectsTootleButton.GetComponent<Button>().onClick.AddListener(
+                () => {
+                    settings.sfxEnabled = !settings.sfxEnabled;
+                    _effectsTootleButton.GetComponentInChildren<Slider>().value = settings.sfxEnabled ? 1 : 0;
+                }
+            );
+
+            // _mToogleButton.AddExternalAction(ToggleMusic);
         }
 
         private void ShowHideOptionsModal()
@@ -53,18 +68,16 @@ namespace ARdomDash
             _optionsModal.SetActive(show);
         }
 
-        private void ToggleMusic()
-        {
-            // Modify game manager setting
-            _gameManager.MusicEnabled = !_gameManager.MusicEnabled;
+        // private void ToggleMusic()
+        // {
+        //     // Modify settings
+        //     settings.musicEnabled = !settings.musicEnabled;
+        // }
 
-            // Update visual state
-        }
-
-        private void ToggleSoundEffects()
-        {
-            _gameManager.SoundEffectsEnabled = !_gameManager.SoundEffectsEnabled;
-        }
+        // private void ToggleSoundEffects()
+        // {
+        //     _gameManager.SoundEffectsEnabled = !_gameManager.SoundEffectsEnabled;
+        // }
     }
 }
 

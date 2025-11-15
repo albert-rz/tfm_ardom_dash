@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-namespace ARDomDash
+namespace ARdomDash
 {
     public class TitleSceneManager : MonoBehaviour
     {

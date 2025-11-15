@@ -2,10 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
 
-namespace ARDomDash
+namespace ARdomDash
 {
     /// <summary>
     /// Onboarding goal to be achieved as part of the <see cref="GoalManager"/>.
@@ -134,19 +135,6 @@ namespace ARDomDash
             set => m_GreetingPrompt = value;
         }
 
-        [Tooltip("The Options Button to enable once the greeting prompt is dismissed.")]
-        [SerializeField]
-        GameObject m_OptionsButton;
-
-        /// <summary>
-        /// The Options Button to enable once the greeting prompt is dismissed.
-        /// </summary>
-        public GameObject optionsButton
-        {
-            get => m_OptionsButton;
-            set => m_OptionsButton = value;
-        }
-
         [Tooltip("The AR Template Menu Manager object to enable once the greeting prompt is dismissed.")]
         [SerializeField]
         CoachingMenuManager m_MenuManager;
@@ -168,6 +156,13 @@ namespace ARDomDash
         bool m_AllGoalsFinished;
         int m_SurfacesTapped;
         int m_CurrentGoalIndex = 0;
+
+        private void Start()
+        {
+            // My modifications
+            // Automatically start coaching on start
+            StartCoaching();
+        }
 
         void Update()
         {
@@ -294,7 +289,6 @@ namespace ARDomDash
             m_CurrentGoalIndex = startingStep;
 
             m_GreetingPrompt.SetActive(false);
-            m_OptionsButton.SetActive(true);
             m_MenuManager.enabled = true;
 
             for (int i = startingStep; i < m_StepList.Count; i++)
@@ -309,14 +303,6 @@ namespace ARDomDash
                     m_StepList[i].stepObject.SetActive(false);
                 }
             }
-
-        }
-        
-        // My modifications
-        private void Start()
-        {
-            // Automatically start coaching on start
-            StartCoaching();
         }
     }
 }

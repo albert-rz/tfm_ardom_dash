@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ARDomDash
+namespace ARdomDash
 {
     public static class Constants
     {

@@ -7,7 +7,7 @@ using UnityEngine.XR.Interaction.Toolkit.Inputs.Readers;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
 
-namespace ARDomDash
+namespace ARdomDash
 {
     /// <summary>
     /// Handles dismissing the object menu when clicking out the UI bounds, and showing the
@@ -239,11 +239,13 @@ namespace ARDomDash
         /// </summary>
         void OnEnable()
         {
-            // _playButton.onClick.AddListener(ShowHideDebugMenu);
-            _debugButton.onClick.AddListener(ShowHideDebugMenu);
             m_CancelButton.onClick.AddListener(HideMenu);
-            m_DeleteButton.onClick.AddListener(DeleteFocusedObject);
+            // m_DeleteButton.onClick.AddListener(DeleteFocusedObject);
             m_PlaneManager.trackablesChanged.AddListener(OnPlaneChanged);
+
+            _debugButton.onClick.AddListener(ShowHideDebugMenu);
+            _playButton.onClick.AddListener(StartPlaying);
+            m_DeleteButton.onClick.AddListener(ClearAllObjects);
         }
 
         /// <summary>
@@ -253,8 +255,11 @@ namespace ARDomDash
         {
             m_ShowObjectMenu = false;
             m_CancelButton.onClick.RemoveListener(HideMenu);
-            m_DeleteButton.onClick.RemoveListener(DeleteFocusedObject);
+            // m_DeleteButton.onClick.RemoveListener(DeleteFocusedObject);
             m_PlaneManager.trackablesChanged.RemoveListener(OnPlaneChanged);
+
+            _playButton.onClick.RemoveAllListeners();
+            m_DeleteButton.onClick.RemoveAllListeners();
         }
 
         /// <summary>
@@ -300,14 +305,14 @@ namespace ARDomDash
                         m_ModalMenu.SetActive(false);
                 }
 
-                if (m_ShowObjectMenu)
-                {
-                    m_DeleteButton.gameObject.SetActive(false);
-                }
-                else
-                {
-                    m_DeleteButton.gameObject.SetActive(m_InteractionGroup?.focusInteractable != null);
-                }
+                // if (m_ShowObjectMenu)
+                // {
+                //     m_DeleteButton.gameObject.SetActive(false);
+                // }
+                // else
+                // {
+                //     m_DeleteButton.gameObject.SetActive(m_InteractionGroup?.focusInteractable != null);
+                // }
 
                 m_IsPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(-1);
             }
@@ -322,9 +327,11 @@ namespace ARDomDash
                 m_IsPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(-1);
             }
 
-            // If the plane is active, show the play button
+            // If the plane is active, show the play and delete button
             _playButton.gameObject.SetActive(_gameManager.PlaneActive);
-            _debugButton.gameObject.SetActive(true);
+            m_DeleteButton.gameObject.SetActive(_gameManager.PlaneActive);
+
+            _debugButton.gameObject.SetActive(false);
         }
 
         /// <summary>
@@ -622,6 +629,20 @@ namespace ARDomDash
                     fader.visualizeSurfaces = m_VisualizePlanes;
                 }
             }
+        }
+
+        private void StartPlaying()
+        {
+            Debug.Log("Start playing!");
+
+            // Disable plane detection and hide existing planes
+            planeManager.enabled = false;
+            foreach (var plane in planeManager.trackables)
+            {
+                plane.gameObject.SetActive(false);
+            }
+
+            Destroy(gameObject);
         }
     }
 }

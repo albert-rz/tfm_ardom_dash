@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Utilities.Tweenables.Primitives;
 
-namespace ARDomDash
+namespace ARdomDash
 {
     /// <summary>
     /// Performs additional visual operations on the ARPlane mesh, such as animated alpha fading.

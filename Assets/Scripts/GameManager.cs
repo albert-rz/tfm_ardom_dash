@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
 
-namespace ARDomDash
+namespace ARdomDash
 {
     public enum GameState
     {
@@ -31,6 +31,29 @@ namespace ARDomDash
             get => _planeActive;
         }
 
+        // Settings related attributes
+        private bool _musicEnabled = false;
+        public bool MusicEnabled
+        {
+            get => _musicEnabled;
+            set
+            {
+                _musicEnabled = value;
+                Debug.Log($"Music enabled: {_musicEnabled}");
+            }
+        }
+
+        private bool _soundEffectsEnabled = false;
+        public bool SoundEffectsEnabled
+        {
+            get => _soundEffectsEnabled;
+            set
+            {
+                _soundEffectsEnabled = value;
+                Debug.Log($"Sound effects enabled: {_soundEffectsEnabled}");
+            }
+        }
+
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         private void Start()
         {
@@ -44,7 +67,7 @@ namespace ARDomDash
             {
                 case GameState.Scanning:
                     _planeActive = GameObject.FindWithTag("ReferencePlane") != null;
-                    // Debug.Log($"Plane active: {planeActive} Num objects to spawn: {spawner.objectPrefabs.Count} Contains prefab: {spawner.objectPrefabs.Contains(planePrefab)}");
+                    // Debug.Log($"Plane active: {_planeActive} Num objects to spawn: {spawner.objectPrefabs.Count} Contains prefab: {spawner.objectPrefabs.Contains(planePrefab)}");
 
                     if (_planeActive)
                     {

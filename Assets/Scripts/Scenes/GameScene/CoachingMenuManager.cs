@@ -30,15 +30,6 @@ namespace ARdomDash
             set => _playButton = value;
         }
 
-        [Tooltip("The Debug button to show and hide the debug menu.")]
-        [SerializeField]
-        private Button _debugButton;
-        public Button DebugButton
-        {
-            get => _debugButton;
-            set => _debugButton = value;
-        }
-
         [SerializeField]
         [Tooltip("Button that deletes a selected object.")]
         Button m_DeleteButton;
@@ -183,19 +174,6 @@ namespace ARdomDash
         }
 
         [SerializeField]
-        [Tooltip("The slider for activating the debug menu.")]
-        DebugSlider m_DebugMenuSlider;
-
-        /// <summary>
-        /// The slider for activating the debug menu.
-        /// </summary>
-        public DebugSlider debugMenuSlider
-        {
-            get => m_DebugMenuSlider;
-            set => m_DebugMenuSlider = value;
-        }
-
-        [SerializeField]
         XRInputValueReader<Vector2> m_TapStartPositionInput = new XRInputValueReader<Vector2>("Tap Start Position");
 
         /// <summary>
@@ -243,7 +221,6 @@ namespace ARdomDash
             // m_DeleteButton.onClick.AddListener(DeleteFocusedObject);
             m_PlaneManager.trackablesChanged.AddListener(OnPlaneChanged);
 
-            _debugButton.onClick.AddListener(ShowHideDebugMenu);
             _playButton.onClick.AddListener(StartPlaying);
             m_DeleteButton.onClick.AddListener(ClearAllObjects);
         }
@@ -279,7 +256,6 @@ namespace ARdomDash
 
             HideMenu();
 
-            m_DebugMenuSlider.value = m_ShowDebugMenu ? 1 : 0;
             m_DebugPlaneSlider.value = m_VisualizePlanes ? 1 : 0;
         }
 
@@ -330,8 +306,6 @@ namespace ARdomDash
             // If the plane is active, show the play and delete button
             _playButton.gameObject.SetActive(_gameManager.PlaneActive);
             m_DeleteButton.gameObject.SetActive(_gameManager.PlaneActive);
-
-            _debugButton.gameObject.SetActive(false);
         }
 
         /// <summary>
@@ -404,7 +378,6 @@ namespace ARdomDash
         public void ShowHideDebugMenu()
         {
             m_ShowDebugMenu = !m_ShowDebugMenu;
-            m_DebugMenuSlider.value = m_ShowDebugMenu ? 1 : 0;
 
             // There is a bug in the ARDebugMenu that when the debug menu is enabled, it will always
             // turn off the line visualizers regardless of previous state. This means that the toggle
@@ -642,6 +615,10 @@ namespace ARdomDash
                 plane.gameObject.SetActive(false);
             }
 
+            // Start countdownd to play!
+            _gameManager.StartPlaying();
+
+            // Destroy this manager as it's no longer needed
             Destroy(gameObject);
         }
     }

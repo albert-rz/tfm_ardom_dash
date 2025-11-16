@@ -10,13 +10,17 @@ namespace ARdomDash
     {
         // References
         [SerializeField]
-        private TMP_Text buildInfo;
+        private TMP_Text _buildInfo;
 
         [SerializeField]
-        private TMP_Text tapToPlayText;
+        private TMP_Text _tapToPlayText;
 
         [SerializeField]
-        private Image effectSquare;
+        private Image _effectSquare;
+
+        [Tooltip("Button for testing purposes only")]
+        [SerializeField]
+        private Button _testButton;
 
         // Effect related attributes
         float effectStartX = 0f;
@@ -26,19 +30,25 @@ namespace ARdomDash
         private void Awake()
         {
             // Some checks
-            if (effectSquare == null)
+            if (_effectSquare == null)
             {
                 Debug.LogError("Square not found!");
                 return;
             }
 
-            if (tapToPlayText == null)
+            if (_tapToPlayText == null)
             {
                 Debug.LogError("Tap to Play text not found!");
                 return;
             }
             
-            effectSquare.gameObject.SetActive(false);
+            _effectSquare.gameObject.SetActive(false);
+
+            // Test button setup
+            if (_testButton != null)
+            {
+                _testButton.onClick.AddListener(() => SceneManager.LoadScene("TestScene"));
+            }
         }
 
         private void Start()
@@ -47,16 +57,16 @@ namespace ARdomDash
             Debug.Log("Title Scene Initialized");
 
             // Set build info
-            buildInfo.text = $"{Application.version}";
+            _buildInfo.text = $"{Application.version}";
 
             if (Constants.BuildId.Length > 0)
             {
-                buildInfo.text += $" - {Constants.BuildId}";
+                _buildInfo.text += $" - {Constants.BuildId}";
             }
 
             // Update attributes
-            effectStartX = effectSquare.rectTransform.anchoredPosition.x;
-            effectStopX = effectStartX + tapToPlayText.rectTransform.rect.width - effectSquare.rectTransform.rect.width;
+            effectStartX = _effectSquare.rectTransform.anchoredPosition.x;
+            effectStopX = effectStartX + _tapToPlayText.rectTransform.rect.width - _effectSquare.rectTransform.rect.width;
             effectStartTime = Time.time;
         }
 
@@ -71,8 +81,8 @@ namespace ARdomDash
 
             // Debug.Log($"effectStartTime: {effectStartTime} elapsed: {elapsed} t: {t}, x: {x} startX: {effectStartX} stopX: {effectStopX} width: {tapToPlayText.rectTransform.rect.width}");
 
-            effectSquare.rectTransform.anchoredPosition = new Vector2(x, effectSquare.rectTransform.anchoredPosition.y);
-            effectSquare.gameObject.SetActive(true);
+            _effectSquare.rectTransform.anchoredPosition = new Vector2(x, _effectSquare.rectTransform.anchoredPosition.y);
+            _effectSquare.gameObject.SetActive(true);
         }
 
         public void OnTap()

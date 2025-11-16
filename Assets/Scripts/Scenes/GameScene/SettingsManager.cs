@@ -20,12 +20,17 @@ namespace ARdomDash
         [SerializeField]
         GameObject _musicToogleButton;
 
-        // [SerializeField]
-        // ToogleButton _mToogleButton;
-
         [Tooltip("Toogle-like button objectto enable/disable sound effects.")]
         [SerializeField]
-        GameObject _effectsTootleButton;
+        GameObject _effectsToogleButton;
+
+        [Tooltip("Toogle-like button objectto enable/disable debug.")]
+        [SerializeField]
+        GameObject _debugToogleButton;
+
+        private Slider _musicSlider;
+        private Slider _sfxSlider;
+        private Slider _debugSlider;
 
         private void OnEnable()
         {
@@ -33,28 +38,39 @@ namespace ARdomDash
 
             _optionsButton.onClick.AddListener(ShowHideOptionsModal);
 
-            // _musicToogleButton.onClick.AddListener(
-            //     () => {
-            //         settings.musicEnabled = !settings.musicEnabled;
-            //     }
-            // );
             _musicToogleButton.GetComponent<Button>().onClick.AddListener(
                 () => {
                     settings.musicEnabled = !settings.musicEnabled;
-                    _musicToogleButton.GetComponentInChildren<Slider>().value = settings.musicEnabled ? 1 : 0;
+                    _musicSlider.value = settings.musicEnabled ? 1 : 0;
                 }
             );
 
-            _effectsTootleButton.GetComponent<Button>().onClick.AddListener(
+            _effectsToogleButton.GetComponent<Button>().onClick.AddListener(
                 () => {
                     settings.sfxEnabled = !settings.sfxEnabled;
-                    _effectsTootleButton.GetComponentInChildren<Slider>().value = settings.sfxEnabled ? 1 : 0;
+                    _sfxSlider.value = settings.sfxEnabled ? 1 : 0;
                 }
             );
 
-            // _mToogleButton.AddExternalAction(ToggleMusic);
+            _debugToogleButton.GetComponent<Button>().onClick.AddListener(
+                () => {
+                    settings.debugMode = !settings.debugMode;
+                    _debugSlider.value = settings.debugMode ? 1 : 0;
+                }
+            );
         }
 
+        private void Awake()
+        {
+            _musicSlider = _musicToogleButton.GetComponentInChildren<Slider>();
+            _sfxSlider = _effectsToogleButton.GetComponentInChildren<Slider>();
+            _debugSlider = _debugToogleButton.GetComponentInChildren<Slider>();
+
+            // Initialize sliders based on settings
+            _musicSlider.value = settings.musicEnabled ? 1 : 0;
+            _sfxSlider.value = settings.sfxEnabled ? 1 : 0;
+            _debugSlider.value = settings.debugMode ? 1 : 0;
+        }
         private void ShowHideOptionsModal()
         {
             if (!_optionsModal)
@@ -67,17 +83,6 @@ namespace ARdomDash
 
             _optionsModal.SetActive(show);
         }
-
-        // private void ToggleMusic()
-        // {
-        //     // Modify settings
-        //     settings.musicEnabled = !settings.musicEnabled;
-        // }
-
-        // private void ToggleSoundEffects()
-        // {
-        //     _gameManager.SoundEffectsEnabled = !_gameManager.SoundEffectsEnabled;
-        // }
     }
 }
 

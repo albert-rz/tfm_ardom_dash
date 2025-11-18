@@ -91,6 +91,7 @@ namespace ARdomDash
             Debug.Log("Screen Tapped - Starting Game");
 
             SceneManager.LoadScene("GameScene");
+            // SceneManager.LoadScene("TestScene");
         }
     }
 }

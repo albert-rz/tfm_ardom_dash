@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
 
@@ -10,6 +9,7 @@ namespace ARdomDash
         Countdown,
         Playing,
     }
+
     public class GameManager : MonoBehaviour
     {
         [SerializeField]
@@ -84,6 +84,7 @@ namespace ARdomDash
                     }
 
                     break;
+
                 case GameState.Countdown:
                     break;
 

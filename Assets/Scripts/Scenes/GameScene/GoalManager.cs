@@ -105,15 +105,6 @@ namespace ARdomDash
         [SerializeField]
         CoachingMenuManager m_MenuManager;
 
-        /// <summary>
-        /// The AR Template Menu Manager object to enable once the greeting prompt is dismissed.
-        /// </summary>
-        public CoachingMenuManager menuManager
-        {
-            get => m_MenuManager;
-            set => m_MenuManager = value;
-        }
-
         const int k_NumberOfSurfacesTappedToCompleteGoal = 1;
 
         Queue<Goal> m_OnboardingGoals;

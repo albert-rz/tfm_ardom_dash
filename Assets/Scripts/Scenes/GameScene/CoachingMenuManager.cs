@@ -17,66 +17,18 @@ namespace ARdomDash
     public class CoachingMenuManager : MonoBehaviour
     {
         // Serialized fields
-        [Header("Subscriptable bjects")]
+        [Header("Subscriptable Objects")]
         [Tooltip("Reference to session settings")]
         [SerializeField]
         private SessionSettings _session;
 
         [Header("References")]
         [SerializeField]
-        [Tooltip("The menu with all the creatable objects.")]
-        GameObject m_ObjectMenu;
-
-        /// <summary>
-        /// The menu with all the creatable objects.
-        /// </summary>
-        public GameObject objectMenu
-        {
-            get => m_ObjectMenu;
-            set => m_ObjectMenu = value;
-        }
-
-        [SerializeField]
-        [Tooltip("The modal with debug options.")]
-        GameObject m_ModalMenu;
-
-        /// <summary>
-        /// The modal with debug options.
-        /// </summary>
-        public GameObject modalMenu
-        {
-            get => m_ModalMenu;
-            set => m_ModalMenu = value;
-        }
-
-        [SerializeField]
-        [Tooltip("The animator for the object creation menu.")]
-        Animator m_ObjectMenuAnimator;
-
-        /// <summary>
-        /// The animator for the object creation menu.
-        /// </summary>
-        public Animator objectMenuAnimator
-        {
-            get => m_ObjectMenuAnimator;
-            set => m_ObjectMenuAnimator = value;
-        }
-
-        [SerializeField]
-        [Tooltip("The object spawner component in charge of spawning new objects.")]
+        [Tooltip("The object spawner component in charge of spawning new objects")]
         ObjectSpawner m_ObjectSpawner;
 
-        /// <summary>
-        /// The object spawner component in charge of spawning new objects.
-        /// </summary>
-        public ObjectSpawner objectSpawner
-        {
-            get => m_ObjectSpawner;
-            set => m_ObjectSpawner = value;
-        }
-
         [SerializeField]
-        [Tooltip("The interaction group for the AR demo scene.")]
+        [Tooltip("The interaction group for the AR demo scene")]
         XRInteractionGroup m_InteractionGroup;
 
         /// <summary>
@@ -89,17 +41,9 @@ namespace ARdomDash
         }
 
         [SerializeField]
-        [Tooltip("The plane manager in the AR demo scene.")]
+        [Tooltip("The plane manager in the AR demo scene")]
         ARPlaneManager m_PlaneManager;
 
-        /// <summary>
-        /// The plane manager in the AR demo scene.
-        /// </summary>
-        public ARPlaneManager planeManager
-        {
-            get => m_PlaneManager;
-            set => m_PlaneManager = value;
-        }
 
         [SerializeField]
         [Tooltip("Determines whether or not to fade the AR Planes when visualization is toggled.")]
@@ -112,19 +56,6 @@ namespace ARdomDash
         {
             get => m_UseARPlaneFading;
             set => m_UseARPlaneFading = value;
-        }
-
-        [SerializeField]
-        [Tooltip("The AR debug menu.")]
-        ARDebugMenu m_ARDebugMenu;
-
-        /// <summary>
-        /// The AR debug menu.
-        /// </summary>
-        public ARDebugMenu arDebugMenu
-        {
-            get => m_ARDebugMenu;
-            set => m_ARDebugMenu = value;
         }
 
         [SerializeField]
@@ -157,11 +88,6 @@ namespace ARdomDash
         bool m_ShowObjectMenu;
         bool m_ShowOptionsModal;
         bool m_VisualizePlanes = true;
-        bool m_ShowDebugMenu;
-        bool m_InitializingDebugMenu;
-        float m_DebugMenuPlanesButtonValue = 0f;
-        Vector2 m_ObjectButtonOffset = Vector2.zero;
-        Vector2 m_ObjectMenuOffset = Vector2.zero;
         readonly List<ARPlane> m_ARPlanes = new List<ARPlane>();
         readonly Dictionary<ARPlane, ARPlaneMeshVisualizer> m_ARPlaneMeshVisualizers = new Dictionary<ARPlane, ARPlaneMeshVisualizer>();
         readonly Dictionary<ARPlane, ARPlaneMeshVisualizerFader> m_ARPlaneMeshVisualizerFaders = new Dictionary<ARPlane, ARPlaneMeshVisualizerFader>();
@@ -188,16 +114,6 @@ namespace ARdomDash
         /// </summary>
         void Start()
         {
-            // Auto turn on/off debug menu. We want it initially active so it calls into 'Start', which will
-            // allow us to move the menu properties later if the debug menu is turned on.
-            if (m_ARDebugMenu != null)
-            {
-                m_ARDebugMenu.gameObject.SetActive(true);
-                m_InitializingDebugMenu = true;
-
-                InitializeDebugMenuOffsets();
-            }
-
             HideMenu();
         }
 
@@ -206,31 +122,13 @@ namespace ARdomDash
         /// </summary>
         void Update()
         {
-            if (m_InitializingDebugMenu)
-            {
-                m_ARDebugMenu.gameObject.SetActive(false);
-                m_InitializingDebugMenu = false;
-            }
-
-            if (m_ShowObjectMenu || m_ShowOptionsModal)
+            if (m_ShowOptionsModal)
             {
                 if (!m_IsPointerOverUI && (m_TapStartPositionInput.TryReadValue(out _) || m_DragCurrentPositionInput.TryReadValue(out _)))
                 {
                     if (m_ShowObjectMenu)
                         HideMenu();
-
-                    if (m_ShowOptionsModal)
-                        m_ModalMenu.SetActive(false);
                 }
-
-                // if (m_ShowObjectMenu)
-                // {
-                //     m_DeleteButton.gameObject.SetActive(false);
-                // }
-                // else
-                // {
-                //     m_DeleteButton.gameObject.SetActive(m_InteractionGroup?.focusInteractable != null);
-                // }
 
                 m_IsPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(-1);
             }
@@ -274,29 +172,6 @@ namespace ARdomDash
         void ShowMenu()
         {
             m_ShowObjectMenu = true;
-            m_ObjectMenu.SetActive(true);
-            if (!m_ObjectMenuAnimator.GetBool("Show"))
-            {
-                m_ObjectMenuAnimator.SetBool("Show", true);
-            }
-            AdjustARDebugMenuPosition();
-        }
-
-        /// <summary>
-        /// Shows or hides the menu modal when the options button is clicked.
-        /// </summary>
-        public void ShowHideModal()
-        {
-            if (m_ModalMenu.activeSelf)
-            {
-                m_ShowOptionsModal = false;
-                m_ModalMenu.SetActive(false);
-            }
-            else
-            {
-                m_ShowOptionsModal = true;
-                m_ModalMenu.SetActive(true);
-            }
         }
 
         /// <summary>
@@ -308,45 +183,43 @@ namespace ARdomDash
             ChangePlaneVisibility(m_VisualizePlanes);
         }
 
-        /// <summary>
-        /// Shows or hides the AR debug menu.
-        /// </summary>
-        public void ShowHideDebugMenu()
-        {
-            m_ShowDebugMenu = !m_ShowDebugMenu;
+        // /// <summary>
+        // /// Shows or hides the AR debug menu.
+        // /// </summary>
+        // public void ShowHideDebugMenu()
+        // {
+        //     m_ShowDebugMenu = !m_ShowDebugMenu;
 
-            // There is a bug in the ARDebugMenu that when the debug menu is enabled, it will always
-            // turn off the line visualizers regardless of previous state. This means that the toggle
-            // UI can appear "on" while the vizualizers are "off" and the toggle will behave opposite
-            // of the value shown in the UI.
-            // In the code below, we capture the previous value and only set the value back to 1 if it
-            // is different than what the ARDebugMenu is tracking for that UI element. Otherwise it will
-            // cause the same toggle behavior described above.
-            if (m_ShowDebugMenu)
-            {
-                m_ARDebugMenu.gameObject.SetActive(true);
-                AdjustARDebugMenuPosition();
-                if (m_ARDebugMenu.showPlanesButton.value != m_DebugMenuPlanesButtonValue)
-                    m_ARDebugMenu.showPlanesButton.value = m_DebugMenuPlanesButtonValue;
-            }
-            else
-            {
-                m_DebugMenuPlanesButtonValue = m_ARDebugMenu.showPlanesButton.value;
-                if (m_DebugMenuPlanesButtonValue == 1f)
-                    m_ARDebugMenu.showPlanesButton.value = 0f;
+        //     // There is a bug in the ARDebugMenu that when the debug menu is enabled, it will always
+        //     // turn off the line visualizers regardless of previous state. This means that the toggle
+        //     // UI can appear "on" while the vizualizers are "off" and the toggle will behave opposite
+        //     // of the value shown in the UI.
+        //     // In the code below, we capture the previous value and only set the value back to 1 if it
+        //     // is different than what the ARDebugMenu is tracking for that UI element. Otherwise it will
+        //     // cause the same toggle behavior described above.
+        //     if (m_ShowDebugMenu)
+        //     {
+        //         m_ARDebugMenu.gameObject.SetActive(true);
+        //         AdjustARDebugMenuPosition();
+        //         if (m_ARDebugMenu.showPlanesButton.value != m_DebugMenuPlanesButtonValue)
+        //             m_ARDebugMenu.showPlanesButton.value = m_DebugMenuPlanesButtonValue;
+        //     }
+        //     else
+        //     {
+        //         m_DebugMenuPlanesButtonValue = m_ARDebugMenu.showPlanesButton.value;
+        //         if (m_DebugMenuPlanesButtonValue == 1f)
+        //             m_ARDebugMenu.showPlanesButton.value = 0f;
 
-                m_ARDebugMenu.gameObject.SetActive(false);
-            }
-        }
+        //         m_ARDebugMenu.gameObject.SetActive(false);
+        //     }
+        // }
 
         /// <summary>
         /// Triggers hide animation for menu.
         /// </summary>
         public void HideMenu()
         {
-            m_ObjectMenuAnimator.SetBool("Show", false);
             m_ShowObjectMenu = false;
-            AdjustARDebugMenuPosition();
         }
 
         void ChangePlaneVisibility(bool setVisible)
@@ -368,84 +241,70 @@ namespace ARdomDash
             }
         }
 
-        void InitializeDebugMenuOffsets()
-        {
-            // if (m_CreateButton.TryGetComponent<RectTransform>(out var buttonRect))
-            //     m_ObjectButtonOffset = new Vector2(0f, buttonRect.anchoredPosition.y + buttonRect.rect.height + 10f);
-            // else
-            //     m_ObjectButtonOffset = new Vector2(0f, 200f);
-            m_ObjectButtonOffset = new Vector2(0f, 200f);
+        // void AdjustARDebugMenuPosition()
+        // {
+        //     if (m_ARDebugMenu == null)
+        //         return;
 
-            if (m_ObjectMenu.TryGetComponent<RectTransform>(out var menuRect))
-                m_ObjectMenuOffset = new Vector2(0f, menuRect.anchoredPosition.y + menuRect.rect.height + 10f);
-            else
-                m_ObjectMenuOffset = new Vector2(0f, 345f);
-        }
+        //     float screenWidthInInches = Screen.width / Screen.dpi;
 
-        void AdjustARDebugMenuPosition()
-        {
-            if (m_ARDebugMenu == null)
-                return;
+        //     if (screenWidthInInches < 5)
+        //     {
+        //         Vector2 menuOffset = m_ShowObjectMenu ? m_ObjectMenuOffset : m_ObjectButtonOffset;
 
-            float screenWidthInInches = Screen.width / Screen.dpi;
+        //         if (m_ARDebugMenu.toolbar.TryGetComponent<RectTransform>(out var rect))
+        //         {
+        //             rect.anchorMin = new Vector2(0.5f, 0);
+        //             rect.anchorMax = new Vector2(0.5f, 0);
+        //             rect.eulerAngles = new Vector3(rect.eulerAngles.x, rect.eulerAngles.y, 90);
+        //             rect.anchoredPosition = new Vector2(0, 20) + menuOffset;
+        //         }
 
-            if (screenWidthInInches < 5)
-            {
-                Vector2 menuOffset = m_ShowObjectMenu ? m_ObjectMenuOffset : m_ObjectButtonOffset;
+        //         if (m_ARDebugMenu.displayInfoMenuButton.TryGetComponent<RectTransform>(out var infoMenuButtonRect))
+        //             infoMenuButtonRect.localEulerAngles = new Vector3(infoMenuButtonRect.localEulerAngles.x, infoMenuButtonRect.localEulerAngles.y, -90);
 
-                if (m_ARDebugMenu.toolbar.TryGetComponent<RectTransform>(out var rect))
-                {
-                    rect.anchorMin = new Vector2(0.5f, 0);
-                    rect.anchorMax = new Vector2(0.5f, 0);
-                    rect.eulerAngles = new Vector3(rect.eulerAngles.x, rect.eulerAngles.y, 90);
-                    rect.anchoredPosition = new Vector2(0, 20) + menuOffset;
-                }
+        //         if (m_ARDebugMenu.displayConfigurationsMenuButton.TryGetComponent<RectTransform>(out var configurationsMenuButtonRect))
+        //             configurationsMenuButtonRect.localEulerAngles = new Vector3(configurationsMenuButtonRect.localEulerAngles.x, configurationsMenuButtonRect.localEulerAngles.y, -90);
 
-                if (m_ARDebugMenu.displayInfoMenuButton.TryGetComponent<RectTransform>(out var infoMenuButtonRect))
-                    infoMenuButtonRect.localEulerAngles = new Vector3(infoMenuButtonRect.localEulerAngles.x, infoMenuButtonRect.localEulerAngles.y, -90);
+        //         if (m_ARDebugMenu.displayCameraConfigurationsMenuButton.TryGetComponent<RectTransform>(out var cameraConfigurationsMenuButtonRect))
+        //             cameraConfigurationsMenuButtonRect.localEulerAngles = new Vector3(cameraConfigurationsMenuButtonRect.localEulerAngles.x, cameraConfigurationsMenuButtonRect.localEulerAngles.y, -90);
 
-                if (m_ARDebugMenu.displayConfigurationsMenuButton.TryGetComponent<RectTransform>(out var configurationsMenuButtonRect))
-                    configurationsMenuButtonRect.localEulerAngles = new Vector3(configurationsMenuButtonRect.localEulerAngles.x, configurationsMenuButtonRect.localEulerAngles.y, -90);
+        //         if (m_ARDebugMenu.displayDebugOptionsMenuButton.TryGetComponent<RectTransform>(out var debugOptionsMenuButtonRect))
+        //             debugOptionsMenuButtonRect.localEulerAngles = new Vector3(debugOptionsMenuButtonRect.localEulerAngles.x, debugOptionsMenuButtonRect.localEulerAngles.y, -90);
 
-                if (m_ARDebugMenu.displayCameraConfigurationsMenuButton.TryGetComponent<RectTransform>(out var cameraConfigurationsMenuButtonRect))
-                    cameraConfigurationsMenuButtonRect.localEulerAngles = new Vector3(cameraConfigurationsMenuButtonRect.localEulerAngles.x, cameraConfigurationsMenuButtonRect.localEulerAngles.y, -90);
+        //         if (m_ARDebugMenu.infoMenu.TryGetComponent<RectTransform>(out var infoMenuRect))
+        //         {
+        //             infoMenuRect.anchorMin = new Vector2(0.5f, 0);
+        //             infoMenuRect.anchorMax = new Vector2(0.5f, 0);
+        //             infoMenuRect.pivot = new Vector2(0.5f, 0);
+        //             infoMenuRect.anchoredPosition = new Vector2(0, 150) + menuOffset;
+        //         }
 
-                if (m_ARDebugMenu.displayDebugOptionsMenuButton.TryGetComponent<RectTransform>(out var debugOptionsMenuButtonRect))
-                    debugOptionsMenuButtonRect.localEulerAngles = new Vector3(debugOptionsMenuButtonRect.localEulerAngles.x, debugOptionsMenuButtonRect.localEulerAngles.y, -90);
+        //         if (m_ARDebugMenu.configurationMenu.TryGetComponent<RectTransform>(out var configurationsMenuRect))
+        //         {
+        //             configurationsMenuRect.anchorMin = new Vector2(0.5f, 0);
+        //             configurationsMenuRect.anchorMax = new Vector2(0.5f, 0);
+        //             configurationsMenuRect.pivot = new Vector2(0.5f, 0);
+        //             configurationsMenuRect.anchoredPosition = new Vector2(0, 150) + menuOffset;
+        //         }
 
-                if (m_ARDebugMenu.infoMenu.TryGetComponent<RectTransform>(out var infoMenuRect))
-                {
-                    infoMenuRect.anchorMin = new Vector2(0.5f, 0);
-                    infoMenuRect.anchorMax = new Vector2(0.5f, 0);
-                    infoMenuRect.pivot = new Vector2(0.5f, 0);
-                    infoMenuRect.anchoredPosition = new Vector2(0, 150) + menuOffset;
-                }
+        //         if (m_ARDebugMenu.cameraConfigurationMenu.TryGetComponent<RectTransform>(out var cameraConfigurationsMenuRect))
+        //         {
+        //             cameraConfigurationsMenuRect.anchorMin = new Vector2(0.5f, 0);
+        //             cameraConfigurationsMenuRect.anchorMax = new Vector2(0.5f, 0);
+        //             cameraConfigurationsMenuRect.pivot = new Vector2(0.5f, 0);
+        //             cameraConfigurationsMenuRect.anchoredPosition = new Vector2(0, 150) + menuOffset;
+        //         }
 
-                if (m_ARDebugMenu.configurationMenu.TryGetComponent<RectTransform>(out var configurationsMenuRect))
-                {
-                    configurationsMenuRect.anchorMin = new Vector2(0.5f, 0);
-                    configurationsMenuRect.anchorMax = new Vector2(0.5f, 0);
-                    configurationsMenuRect.pivot = new Vector2(0.5f, 0);
-                    configurationsMenuRect.anchoredPosition = new Vector2(0, 150) + menuOffset;
-                }
-
-                if (m_ARDebugMenu.cameraConfigurationMenu.TryGetComponent<RectTransform>(out var cameraConfigurationsMenuRect))
-                {
-                    cameraConfigurationsMenuRect.anchorMin = new Vector2(0.5f, 0);
-                    cameraConfigurationsMenuRect.anchorMax = new Vector2(0.5f, 0);
-                    cameraConfigurationsMenuRect.pivot = new Vector2(0.5f, 0);
-                    cameraConfigurationsMenuRect.anchoredPosition = new Vector2(0, 150) + menuOffset;
-                }
-
-                if (m_ARDebugMenu.debugOptionsMenu.TryGetComponent<RectTransform>(out var debugOptionsMenuRect))
-                {
-                    debugOptionsMenuRect.anchorMin = new Vector2(0.5f, 0);
-                    debugOptionsMenuRect.anchorMax = new Vector2(0.5f, 0);
-                    debugOptionsMenuRect.pivot = new Vector2(0.5f, 0);
-                    debugOptionsMenuRect.anchoredPosition = new Vector2(0, 150) + menuOffset;
-                }
-            }
-        }
+        //         if (m_ARDebugMenu.debugOptionsMenu.TryGetComponent<RectTransform>(out var debugOptionsMenuRect))
+        //         {
+        //             debugOptionsMenuRect.anchorMin = new Vector2(0.5f, 0);
+        //             debugOptionsMenuRect.anchorMax = new Vector2(0.5f, 0);
+        //             debugOptionsMenuRect.pivot = new Vector2(0.5f, 0);
+        //             debugOptionsMenuRect.anchoredPosition = new Vector2(0, 150) + menuOffset;
+        //         }
+        //     }
+        // }
 
         void OnPlaneChanged(ARTrackablesChangedEventArgs<ARPlane> eventArgs)
         {

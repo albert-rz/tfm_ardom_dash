@@ -8,7 +8,13 @@ namespace ARdomDash
 {
     public class TitleSceneManager : MonoBehaviour
     {
-        // References
+        // Serialized fields
+        [Header("Subscriptable Objects")]
+        [Tooltip("Reference to session settings")]
+        [SerializeField]
+        private SessionSettings _session;
+
+        [Header("References")]
         [SerializeField]
         private TMP_Text _buildInfo;
 

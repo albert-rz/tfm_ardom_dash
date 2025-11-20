@@ -4,9 +4,9 @@ using UnityEngine.XR.ARFoundation;
 
 namespace ARdomDash
 {
-    public class SettingsManager : MonoBehaviour
+    public class SettingsMenuManager : MonoBehaviour
     {
-        public GameSettings settings;
+        public SessionSettings settings;
 
         [Tooltip("The Options button to enable once the greeting prompt is dismissed.")]
         [SerializeField]

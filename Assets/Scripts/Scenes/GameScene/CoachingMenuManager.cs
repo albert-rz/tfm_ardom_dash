@@ -16,33 +16,13 @@ namespace ARdomDash
     /// </summary>
     public class CoachingMenuManager : MonoBehaviour
     {
-        [Tooltip("Reference to the object that implements GameManager logic.")]
+        // Serialized fields
+        [Header("Subscriptable bjects")]
+        [Tooltip("Reference to session settings")]
         [SerializeField]
-        private GameManager _gameManager;
+        private SessionSettings _session;
 
-        [Tooltip("The Play Button to start playing.")]
-        [SerializeField]
-        private Button _playButton;
-
-        public Button PlayButton
-        {
-            get => _playButton;
-            set => _playButton = value;
-        }
-
-        [SerializeField]
-        [Tooltip("Button that deletes a selected object.")]
-        Button m_DeleteButton;
-
-        /// <summary>
-        /// Button that deletes a selected object.
-        /// </summary>
-        public Button deleteButton
-        {
-            get => m_DeleteButton;
-            set => m_DeleteButton = value;
-        }
-
+        [Header("References")]
         [SerializeField]
         [Tooltip("The menu with all the creatable objects.")]
         GameObject m_ObjectMenu;
@@ -96,19 +76,6 @@ namespace ARdomDash
         }
 
         [SerializeField]
-        [Tooltip("Button that closes the object creation menu.")]
-        Button m_CancelButton;
-
-        /// <summary>
-        /// Button that closes the object creation menu.
-        /// </summary>
-        public Button cancelButton
-        {
-            get => m_CancelButton;
-            set => m_CancelButton = value;
-        }
-
-        [SerializeField]
         [Tooltip("The interaction group for the AR demo scene.")]
         XRInteractionGroup m_InteractionGroup;
 
@@ -119,19 +86,6 @@ namespace ARdomDash
         {
             get => m_InteractionGroup;
             set => m_InteractionGroup = value;
-        }
-
-        [SerializeField]
-        [Tooltip("The slider for activating plane debug visuals.")]
-        DebugSlider m_DebugPlaneSlider;
-
-        /// <summary>
-        /// The slider for activating plane debug visuals.
-        /// </summary>
-        public DebugSlider debugPlaneSlider
-        {
-            get => m_DebugPlaneSlider;
-            set => m_DebugPlaneSlider = value;
         }
 
         [SerializeField]
@@ -217,12 +171,7 @@ namespace ARdomDash
         /// </summary>
         void OnEnable()
         {
-            m_CancelButton.onClick.AddListener(HideMenu);
-            // m_DeleteButton.onClick.AddListener(DeleteFocusedObject);
             m_PlaneManager.trackablesChanged.AddListener(OnPlaneChanged);
-
-            _playButton.onClick.AddListener(StartPlaying);
-            m_DeleteButton.onClick.AddListener(ClearAllObjects);
         }
 
         /// <summary>
@@ -231,12 +180,7 @@ namespace ARdomDash
         void OnDisable()
         {
             m_ShowObjectMenu = false;
-            m_CancelButton.onClick.RemoveListener(HideMenu);
-            // m_DeleteButton.onClick.RemoveListener(DeleteFocusedObject);
             m_PlaneManager.trackablesChanged.RemoveListener(OnPlaneChanged);
-
-            _playButton.onClick.RemoveAllListeners();
-            m_DeleteButton.onClick.RemoveAllListeners();
         }
 
         /// <summary>
@@ -255,8 +199,6 @@ namespace ARdomDash
             }
 
             HideMenu();
-
-            m_DebugPlaneSlider.value = m_VisualizePlanes ? 1 : 0;
         }
 
         /// <summary>
@@ -295,17 +237,12 @@ namespace ARdomDash
             else
             {
                 m_IsPointerOverUI = false;
-                m_DeleteButton.gameObject.SetActive(m_InteractionGroup?.focusInteractable != null);
             }
 
             if (!m_IsPointerOverUI && m_ShowOptionsModal)
             {
                 m_IsPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(-1);
             }
-
-            // If the plane is active, show the play and delete button
-            _playButton.gameObject.SetActive(_gameManager.PlaneActive);
-            m_DeleteButton.gameObject.SetActive(_gameManager.PlaneActive);
         }
 
         /// <summary>
@@ -368,7 +305,6 @@ namespace ARdomDash
         public void ShowHideDebugPlane()
         {
             m_VisualizePlanes = !m_VisualizePlanes;
-            m_DebugPlaneSlider.value = m_VisualizePlanes ? 1 : 0;
             ChangePlaneVisibility(m_VisualizePlanes);
         }
 
@@ -404,17 +340,6 @@ namespace ARdomDash
         }
 
         /// <summary>
-        /// Clear all created objects in the scene.
-        /// </summary>
-        public void ClearAllObjects()
-        {
-            foreach (Transform child in m_ObjectSpawner.transform)
-            {
-                Destroy(child.gameObject);
-            }
-        }
-
-        /// <summary>
         /// Triggers hide animation for menu.
         /// </summary>
         public void HideMenu()
@@ -440,15 +365,6 @@ namespace ARdomDash
                     else
                         fader.SetVisualsImmediate(1f);
                 }
-            }
-        }
-
-        void DeleteFocusedObject()
-        {
-            var currentFocusedObject = m_InteractionGroup.focusInteractable;
-            if (currentFocusedObject != null)
-            {
-                Destroy(currentFocusedObject.transform.gameObject);
             }
         }
 
@@ -602,24 +518,6 @@ namespace ARdomDash
                     fader.visualizeSurfaces = m_VisualizePlanes;
                 }
             }
-        }
-
-        private void StartPlaying()
-        {
-            Debug.Log("Start playing!");
-
-            // Disable plane detection and hide existing planes
-            planeManager.enabled = false;
-            foreach (var plane in planeManager.trackables)
-            {
-                plane.gameObject.SetActive(false);
-            }
-
-            // Start countdownd to play!
-            _gameManager.StartPlaying();
-
-            // Destroy this manager as it's no longer needed
-            Destroy(gameObject);
         }
     }
 }

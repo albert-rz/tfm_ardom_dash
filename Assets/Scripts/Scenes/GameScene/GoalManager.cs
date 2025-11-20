@@ -82,18 +82,6 @@ namespace ARdomDash
             /// </summary>
             [SerializeField]
             public GameObject stepObject;
-
-            /// <summary>
-            /// The text to display on the button shown in the step instructions.
-            /// </summary>
-            [SerializeField]
-            public string buttonText;
-
-            /// <summary>
-            /// This indicates whether to show an additional button to skip the current goal/step.
-            /// </summary>
-            [SerializeField]
-            public bool includeSkipButton;
         }
 
         [Tooltip("List of Goals/Steps to complete as part of the user onboarding.")]
@@ -112,28 +100,6 @@ namespace ARdomDash
         [Tooltip("Object Spawner used to detect whether the spawning goal has been achieved.")]
         [SerializeField]
         ObjectSpawner m_ObjectSpawner;
-
-        /// <summary>
-        /// Object Spawner used to detect whether the spawning goal has been achieved.
-        /// </summary>
-        public ObjectSpawner objectSpawner
-        {
-            get => m_ObjectSpawner;
-            set => m_ObjectSpawner = value;
-        }
-
-        [Tooltip("The greeting prompt Game Object to show when onboarding begins.")]
-        [SerializeField]
-        GameObject m_GreetingPrompt;
-
-        /// <summary>
-        /// The greeting prompt Game Object to show when onboarding begins.
-        /// </summary>
-        public GameObject greetingPrompt
-        {
-            get => m_GreetingPrompt;
-            set => m_GreetingPrompt = value;
-        }
 
         [Tooltip("The AR Template Menu Manager object to enable once the greeting prompt is dismissed.")]
         [SerializeField]
@@ -288,7 +254,6 @@ namespace ARdomDash
             m_AllGoalsFinished = false;
             m_CurrentGoalIndex = startingStep;
 
-            m_GreetingPrompt.SetActive(false);
             m_MenuManager.enabled = true;
 
             for (int i = startingStep; i < m_StepList.Count; i++)

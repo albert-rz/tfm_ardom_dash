@@ -6,25 +6,30 @@ namespace ARdomDash
 {
     public class SettingsMenuManager : MonoBehaviour
     {
-        public SessionSettings settings;
+        // Serialized fields
+        [Header("Subscriptable Objects")]
+        [Tooltip("Reference to session settings")]
+        [SerializeField]
+        private SessionSettings settings;
 
-        [Tooltip("The Options button to enable once the greeting prompt is dismissed.")]
+        [Header("UI References")]
+        [Tooltip("The Options Modal object with to configure game settings")]
+        [SerializeField]
+        GameObject _optionsModal;
+        
+        [Tooltip("Reference to the options button")]
         [SerializeField]
         Button _optionsButton;
 
-        [Tooltip("The Options Modal object with to configure game settings.")]
-        [SerializeField]
-        GameObject _optionsModal;
-
-        [Tooltip("Toogle-like button object to enable/disable music.")]
+        [Tooltip("Toogle-like button object to enable/disable music")]
         [SerializeField]
         GameObject _musicToogleButton;
 
-        [Tooltip("Toogle-like button objectto enable/disable sound effects.")]
+        [Tooltip("Toogle-like button objectto enable/disable sound effects")]
         [SerializeField]
         GameObject _effectsToogleButton;
 
-        [Tooltip("Toogle-like button objectto enable/disable debug.")]
+        [Tooltip("Toogle-like button objectto enable/disable debug")]
         [SerializeField]
         GameObject _debugToogleButton;
 

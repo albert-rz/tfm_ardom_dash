@@ -71,9 +71,12 @@ namespace ARdomDash
             Scale
         }
 
-        /// <summary>
-        /// Individual step instructions to show as part of a goal.
-        /// </summary>
+        // Serialized fields
+        [Header("Subscriptable Objects")]
+        [Tooltip("Reference to session settings")]
+        [SerializeField]
+        private SessionSettings _session;
+
         [Serializable]
         public class Step
         {
@@ -84,26 +87,19 @@ namespace ARdomDash
             public GameObject stepObject;
         }
 
-        [Tooltip("List of Goals/Steps to complete as part of the user onboarding.")]
+        [Header("References")]
+        [Tooltip("List of Goals/Steps to complete as part of the user onboarding")]
         [SerializeField]
         List<Step> m_StepList = new List<Step>();
 
-        /// <summary>
-        /// List of Goals/Steps to complete as part of the user onboarding.
-        /// </summary>
-        public List<Step> stepList
-        {
-            get => m_StepList;
-            set => m_StepList = value;
-        }
-
-        [Tooltip("Object Spawner used to detect whether the spawning goal has been achieved.")]
+        [Tooltip("Object Spawner used to detect whether the spawning goal has been achieved")]
         [SerializeField]
         ObjectSpawner m_ObjectSpawner;
 
-        [Tooltip("The AR Template Menu Manager object to enable once the greeting prompt is dismissed.")]
+        [Header("UI References")]
+        [Tooltip("Reference to modal")]
         [SerializeField]
-        CoachingMenuManager m_MenuManager;
+        private GameObject _modal;
 
         const int k_NumberOfSurfacesTappedToCompleteGoal = 1;
 
@@ -123,6 +119,14 @@ namespace ARdomDash
 
         void Update()
         {
+            if (_session.state != SessionState.Scanning)
+            {
+                _modal.SetActive(false);
+                return;
+            }
+            
+            _modal.SetActive(true);
+
             if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame && !m_AllGoalsFinished && (m_CurrentGoal.CurrentGoal == OnboardingGoals.FindSurfaces || m_CurrentGoal.CurrentGoal == OnboardingGoals.Hints || m_CurrentGoal.CurrentGoal == OnboardingGoals.Scale))
             {
                 if (m_CurrentCoroutine != null)
@@ -244,8 +248,6 @@ namespace ARdomDash
             m_CurrentGoal = m_OnboardingGoals.Dequeue();
             m_AllGoalsFinished = false;
             m_CurrentGoalIndex = startingStep;
-
-            m_MenuManager.enabled = true;
 
             for (int i = startingStep; i < m_StepList.Count; i++)
             {

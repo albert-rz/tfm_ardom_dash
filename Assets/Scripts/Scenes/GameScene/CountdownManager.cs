@@ -47,8 +47,6 @@ namespace ARdomDash
                 _visible = false;
                 return;
             }
-
-            Debug.Log($"In Countdown session: {_session.state} {_visible}");
             
             if (!_visible)
             {

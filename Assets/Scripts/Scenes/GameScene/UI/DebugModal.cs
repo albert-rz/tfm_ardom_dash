@@ -11,6 +11,10 @@ namespace ARdomDash
         [SerializeField]
         private SessionSettings _session;
 
+        [Tooltip("Reference to character settings")]
+        [SerializeField]
+        private CharacterSettings _character;
+
         [Header("References")]
         [Tooltip("Reference to session text")]
         [SerializeField]
@@ -19,6 +23,10 @@ namespace ARdomDash
         [Tooltip("Reference to plane active text")]
         [SerializeField]
         private TextMeshProUGUI _planeActiveText;
+
+        [Tooltip("Reference to character state text")]
+        [SerializeField]
+        private TextMeshProUGUI _characterStateText;
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
@@ -31,6 +39,7 @@ namespace ARdomDash
         {
             _sessionText.text = $"Session: {_session.state}";
             _planeActiveText.text = $"Plane active: {_session.planeActive}";
+            _characterStateText.text = $"Character: {_character.state}";
         }
     }
 }

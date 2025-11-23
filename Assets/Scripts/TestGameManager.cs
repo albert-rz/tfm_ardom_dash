@@ -5,16 +5,21 @@ namespace ARdomDash
 {
     public class TestGameManager : MonoBehaviour
     {
-        [SerializeField]
-        private SwipeDetector _swipeDetector;
 
-        private void Update()
+        // Serialized fields
+        [Header("Subscriptable Objects")]
+        [Tooltip("Reference to session settings")]
+        [SerializeField]
+        private SessionSettings _session;
+
+        private void Start()
         {
-            if (_swipeDetector.SwipeDir != SwipeDirection.None)
-            {
-                Debug.Log($"Detected Swipe: {_swipeDetector.SwipeDir}");
-                _swipeDetector.ResetSwipe();
-            }
+            Debug.Log("Deleting nasty object");
+            Destroy(GameObject.Find("Interaction Affordance"));
+
+            _session.planeActive = true;
+            _session.state = SessionState.Countdown;
         }
+
     }
 }

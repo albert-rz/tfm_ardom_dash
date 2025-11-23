@@ -18,6 +18,10 @@ namespace ARdomDash
         [SerializeField]
         private GameObject _debugPlanePrefab;
 
+        [Tooltip("Reference to character controller object")]
+        [SerializeField]
+        private ARdomDashCharacterController _character;
+
         [Header("References")]
         [Tooltip("Reference to object spawner")]
         [SerializeField]
@@ -32,9 +36,6 @@ namespace ARdomDash
         // Current plane prefab in use
         private GameObject _currentPlane;
 
-
-        // Character controller
-        private CharacterController _characterController;
 
         private void Start()
         {
@@ -103,6 +104,19 @@ namespace ARdomDash
         public void StartPlaying()
         {
             // _currentState = SessionState.Countdown;
+        }
+
+        public void HandleSwipe(SwipeDirection direction)
+        {
+            switch (direction)
+            {
+                case SwipeDirection.Up:
+                    _character.Jump();
+                    break;
+                default:
+                    break;
+            }
+
         }
     }   
 }

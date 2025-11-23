@@ -1,15 +1,8 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ARdomDash
 {
-    public enum CharacterState
-    {
-        Idle,
-        Ready,
-        Running,
-        Jumping,
-        Falling
-    }
     public class ARdomDashCharacterController : MonoBehaviour
     {
         // Serialized fields
@@ -18,20 +11,15 @@ namespace ARdomDash
         [SerializeField]
         private SessionSettings _session;
 
-        private CharacterState _currentState = CharacterState.Idle;
+        [Tooltip("Reference to character settings")]
+        [SerializeField]
+        private CharacterSettings _character;
+
         private CharacterState _prevState = CharacterState.Idle;
         private SessionState _prevSessionState;
 
-        public CharacterState CurrentState
-        {
-            get => _currentState;
-            set
-            {
-                _currentState = value;
-                Debug.Log($"Character state changed to: {_currentState}");
-            }
-        }
         private Animator _animator;
+        private GameObject _joker;
 
         private void Awake()
         {
@@ -40,6 +28,9 @@ namespace ARdomDash
             {
                 Debug.LogError("Animator component not found");
             }
+
+            _joker = transform.GetChild(0).gameObject;
+            
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -53,25 +44,38 @@ namespace ARdomDash
         {
             UpdateStateFrom(_session.state);
             UpdateAnimator();
-        }
 
-        public void GetReady()
-        {
-            _currentState = CharacterState.Ready;
+            // _joker.transform.position = new Vector3(_joker.transform.position.x, 0f, _joker.transform.position.z);
+            // _joker.transform.rotation = Quaternion.Euler(0, transform.rotation.eulerAngles.y, 0);
+            // Debug.Log(_joker.transform.rotation);
+
+            if (Keyboard.current.spaceKey.wasPressedThisFrame)
+            {
+                Debug.Log("SPACE PRESSED!");
+                Jump();
+            }
         }
 
         private void UpdateStateFrom(SessionState state)
         {
+            if (_session.state  == _prevSessionState)
+            {
+                return;
+            }
+
+            Debug.Log($"Prev session state: {_prevSessionState} new session state: {_session.state}");
+            _prevSessionState = _session.state ;
+
             switch (state)
             {
                 case SessionState.Scanning:
-                    _currentState = CharacterState.Idle;
+                    _character.state = CharacterState.Idle;
                     break;
                 case SessionState.Countdown:
-                    _currentState = CharacterState.Ready;
+                    _character.state = CharacterState.Ready;
                     break;
                 case SessionState.Playing:
-                    _currentState = CharacterState.Running;
+                    _character.state = CharacterState.Running;
                     break;
                 default:
                     Debug.LogWarning("Unknown session state");
@@ -87,16 +91,17 @@ namespace ARdomDash
                 return;
             }
 
-            if (_currentState == _prevState)
+            if (_character.state  == _prevState)
             {
                 return;
             }
 
-            _prevState = _currentState;
+            _prevState = _character.state ;
+            // _joker.transform.rotation = Quaternion.Euler(0, transform.rotation.eulerAngles.y, 0);
 
-            Debug.Log($"Updating animator to state: {_currentState}");
+            Debug.Log($"Updating animator to state: {_character.state }");
 
-            switch (_currentState)
+            switch (_character.state )
             {
                 case CharacterState.Idle:
                     break;
@@ -104,8 +109,10 @@ namespace ARdomDash
                     _animator.SetTrigger("to_ready");
                     break;
                 case CharacterState.Running:
+                    _animator.SetBool("running", true);
                     break;
                 case CharacterState.Jumping:
+                    _animator.SetTrigger("jump");
                     break;
                 case CharacterState.Falling:
                     break;
@@ -113,6 +120,25 @@ namespace ARdomDash
                     Debug.LogWarning("Unknown character state");
                     break;
             }
+        }
+
+        public void Jump()
+        {
+            Debug.Log("Jump!");
+            _character.state = CharacterState.Jumping;
+            // _animator.SetTrigger("jump");
+            // Invoke("DoJump", 0.2f);
+        }
+
+        // private void DoJump()
+        // {
+        //     GetComponent<Rigidbody>().AddForce(Vector3.up * 1.1f, ForceMode.Acceleration);
+        // }
+
+        public void OnJumpEnded()
+        {
+            Debug.Log("Jump ended!");
+            _character.state = CharacterState.Running;
         }
     }
 }

@@ -14,13 +14,18 @@ namespace ARdomDash
     }
     public class SwipeDetector : MonoBehaviour
     {
-        [Header("Swipe Settings")]
-        [Tooltip("Minimum distance (in pixels) for a swipe to be registered")]
+        // Serialized fields
+        [Header("References")]
         [SerializeField]
+        [Tooltip("Reference to game manager object")]
+        private GameManager _gameManager;
+
+        // Other attributes
+        
+        // Minimum distance (in pixels) for a swipe to be registered
         private float _minDist = 50f;
 
-        [Tooltip("Maximum time (in seconds) for a swipe to be registered")]
-        [SerializeField]
+        // Maximum time (in seconds) for a swipe to be registered
         private float _maxTime = 0.7f;
 
         private Vector2 _startPos;
@@ -99,6 +104,7 @@ namespace ARdomDash
                 {
                     Debug.Log("Swipe Up");
                     _swipeDir = SwipeDirection.Up;
+                    _gameManager.HandleSwipe(SwipeDirection.Up);
                 }
                 else
                 {

@@ -21,6 +21,10 @@ namespace ARdomDash
         private Animator _animator;
         private GameObject _joker;
 
+        public float _rotationSpeed = 0f; // degrees per second
+        private bool _isRotating = false;
+        private Quaternion _targetRotation;
+
         private void Awake()
         {
             _animator = GetComponentInChildren<Animator>();
@@ -44,15 +48,23 @@ namespace ARdomDash
         {
             UpdateStateFrom(_session.state);
             UpdateAnimator();
+            HandleKeyboardInputs();
 
-            // _joker.transform.position = new Vector3(_joker.transform.position.x, 0f, _joker.transform.position.z);
-            // _joker.transform.rotation = Quaternion.Euler(0, transform.rotation.eulerAngles.y, 0);
-            // Debug.Log(_joker.transform.rotation);
-
-            if (Keyboard.current.spaceKey.wasPressedThisFrame)
+            if (_isRotating)
             {
-                Debug.Log("SPACE PRESSED!");
-                Jump();
+                transform.rotation = Quaternion.RotateTowards(
+                    transform.rotation,
+                    _targetRotation,
+                    // _rotationSpeed * Time.deltaTime
+                    5f
+                );
+
+                // Stop when close enough
+                if (Quaternion.Angle(transform.rotation, _targetRotation) < 0.1f)
+                {
+                    transform.rotation = _targetRotation;
+                    _isRotating = false;
+                }
             }
         }
 
@@ -97,16 +109,17 @@ namespace ARdomDash
             }
 
             _prevState = _character.state ;
-            // _joker.transform.rotation = Quaternion.Euler(0, transform.rotation.eulerAngles.y, 0);
 
             Debug.Log($"Updating animator to state: {_character.state }");
+
+            ClearAllTriggers();
 
             switch (_character.state )
             {
                 case CharacterState.Idle:
                     break;
                 case CharacterState.Ready:
-                    _animator.SetTrigger("to_ready");
+                    _animator.SetTrigger("ready");
                     break;
                 case CharacterState.Running:
                     _animator.SetBool("running", true);
@@ -114,11 +127,40 @@ namespace ARdomDash
                 case CharacterState.Jumping:
                     _animator.SetTrigger("jump");
                     break;
+                case CharacterState.Rolling:
+                    _animator.SetTrigger("roll");
+                    break;
                 case CharacterState.Falling:
                     break;
                 default:
                     Debug.LogWarning("Unknown character state");
                     break;
+            }
+
+            if (_character.state != CharacterState.Idle)
+            {
+                _joker.transform.localPosition = Vector3.zero;
+                _joker.transform.localRotation = Quaternion.identity;
+            }
+        }
+
+        public void HandleKeyboardInputs()
+        {
+            if (Keyboard.current.iKey.wasPressedThisFrame)
+            {
+                Jump();
+            }
+            else if (Keyboard.current.kKey.wasPressedThisFrame)
+            {
+                Roll();
+            }
+            else if (Keyboard.current.lKey.wasPressedThisFrame)
+            {
+                TurnRight();
+            }
+            else if (Keyboard.current.jKey.wasPressedThisFrame)
+            {
+                TurnLeft();
             }
         }
 
@@ -126,19 +168,63 @@ namespace ARdomDash
         {
             Debug.Log("Jump!");
             _character.state = CharacterState.Jumping;
-            // _animator.SetTrigger("jump");
-            // Invoke("DoJump", 0.2f);
         }
-
-        // private void DoJump()
-        // {
-        //     GetComponent<Rigidbody>().AddForce(Vector3.up * 1.1f, ForceMode.Acceleration);
-        // }
 
         public void OnJumpEnded()
         {
             Debug.Log("Jump ended!");
             _character.state = CharacterState.Running;
+        }
+
+        public void Roll()
+        {
+            Debug.Log("Rolling");
+            _character.state = CharacterState.Rolling;
+        }
+
+        public void OnRollEnded()
+        {
+            Debug.Log("Roll ended");
+            _character.state = CharacterState.Running;
+        }
+
+        public void TurnRight()
+        {
+            Debug.Log("Turning right");
+            
+            if (_isRotating)
+            {
+                Debug.Log("Already rotating, ignoring turn command");
+                return;
+            }
+
+            _targetRotation = transform.rotation * Quaternion.Euler(0, 90, 0);
+            _isRotating = true;
+        }
+
+        public void TurnLeft()
+        {
+            Debug.Log("Turning left");
+            
+            if (_isRotating)
+            {
+                Debug.Log("Already rotating, ignoring turn command");
+                return;
+            }
+
+            _targetRotation = transform.rotation * Quaternion.Euler(0, -90, 0);
+            _isRotating = true;
+        }
+
+        private void ClearAllTriggers()
+        {
+            foreach (AnimatorControllerParameter param in _animator.parameters)
+            {
+                if (param.type == AnimatorControllerParameterType.Trigger)
+                {
+                    _animator.ResetTrigger(param.name);
+                }
+            }
         }
     }
 }

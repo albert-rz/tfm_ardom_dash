@@ -32,11 +32,13 @@ namespace ARdomDash
         private float _startTime;
         private bool _swiping = false;
 
-        private SwipeDirection _swipeDir = SwipeDirection.None;
-
-        public SwipeDirection SwipeDir
+        private void Start()
         {
-            get => _swipeDir;
+            // Check references
+            if (_gameManager == null)
+            {
+                Debug.LogError("Unknown game manager");
+            }
         }
 
         private void OnEnable()
@@ -90,12 +92,12 @@ namespace ARdomDash
                 if (delta.x > 0)
                 {
                     Debug.Log("Swipe Right");
-                    _swipeDir = SwipeDirection.Right;
+                    _gameManager.HandleSwipe(SwipeDirection.Right);
                 }
                 else
                 {   
                     Debug.Log("Swipe Left");
-                    _swipeDir = SwipeDirection.Left;
+                    _gameManager.HandleSwipe(SwipeDirection.Left);
                 }
             }
             else
@@ -103,20 +105,14 @@ namespace ARdomDash
                 if (delta.y > 0)
                 {
                     Debug.Log("Swipe Up");
-                    _swipeDir = SwipeDirection.Up;
                     _gameManager.HandleSwipe(SwipeDirection.Up);
                 }
                 else
                 {
                     Debug.Log("Swipe Down");
-                    _swipeDir = SwipeDirection.Down;
+                    _gameManager.HandleSwipe(SwipeDirection.Down);
                 }
             }
-        }
-
-        public void ResetSwipe()
-        {
-            _swipeDir = SwipeDirection.None;
         }
     }
 }

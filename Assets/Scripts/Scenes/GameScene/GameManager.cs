@@ -86,6 +86,12 @@ namespace ARdomDash
             _session.planeActive = GameObject.FindWithTag("ReferencePlane") != null;
             // Debug.Log($"Plane active: {_planeActive} Num objects to spawn: {spawner.objectPrefabs.Count} Contains prefab: {spawner.objectPrefabs.Contains(_currentPlane)}");
 
+            GameObject res = GameObject.FindWithTag("Character");
+            if (res != null)
+            {
+                _character = res.GetComponent<ARdomDashCharacterController>();
+            }
+
             if (_session.planeActive)
             {
                 spawner.objectPrefabs.Clear();
@@ -101,17 +107,21 @@ namespace ARdomDash
             }
         }
 
-        public void StartPlaying()
-        {
-            // _currentState = SessionState.Countdown;
-        }
-
         public void HandleSwipe(SwipeDirection direction)
         {
             switch (direction)
             {
                 case SwipeDirection.Up:
                     _character.Jump();
+                    break;
+                case SwipeDirection.Down:
+                    _character.Roll();
+                    break;
+                case SwipeDirection.Right:
+                    _character.TurnRight();
+                    break;
+                case SwipeDirection.Left:
+                    _character.TurnLeft();
                     break;
                 default:
                     break;

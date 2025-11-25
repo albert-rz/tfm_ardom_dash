@@ -8,6 +8,7 @@ namespace ARdomDash
         Ready,
         Running,
         Jumping,
+        Rolling,
         Falling
     }
 

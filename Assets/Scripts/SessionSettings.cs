@@ -13,6 +13,7 @@ namespace ARdomDash
     [CreateAssetMenu(fileName = "SessionSettings", menuName = "Scriptable Objects/SessionSetings")]
     public class SessionSettings : ScriptableObject
     {
+        public float fps;
         public bool musicEnabled;
 
         public bool sfxEnabled;
@@ -25,6 +26,7 @@ namespace ARdomDash
 
         private void OnEnable()
         {
+            fps = 60f;
             musicEnabled = true;
             sfxEnabled = true;
             debugMode = true;

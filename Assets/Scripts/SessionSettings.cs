@@ -24,6 +24,9 @@ namespace ARdomDash
 
         public SessionState state;
 
+        public int meters;
+        public int rewards;
+
         private void OnEnable()
         {
             fps = 60f;
@@ -32,6 +35,8 @@ namespace ARdomDash
             debugMode = true;
             planeActive = false;
             state = SessionState.Init;
+            meters = 0;
+            rewards = 0;
         }
     }
 }

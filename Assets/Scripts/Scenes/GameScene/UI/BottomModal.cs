@@ -85,7 +85,7 @@ namespace ARdomDash
             }
 
             // Start countdownd to play!
-            _session.state = SessionState.Countdown;
+            _session.state = SessionState.InitCountdown;
         }
 
         /// <summary>

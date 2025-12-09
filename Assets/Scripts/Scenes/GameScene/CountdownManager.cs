@@ -76,7 +76,7 @@ namespace ARdomDash
             _modal.SetActive(false);
             _visible = false;
             
-            _session.state = SessionState.Playing;
+            _session.state = SessionState.InitPlaying;
         }
     }
 }

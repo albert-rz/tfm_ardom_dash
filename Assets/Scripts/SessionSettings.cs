@@ -6,7 +6,9 @@ namespace ARdomDash
     {
         Init,
         Scanning,
+        InitCountdown,
         Countdown,
+        InitPlaying,
         Playing,
     }
 

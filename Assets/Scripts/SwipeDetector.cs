@@ -1,5 +1,8 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem.EnhancedTouch;
+using UnityEngine.InputSystem;
+
 using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 
 namespace ARdomDash
@@ -14,11 +17,17 @@ namespace ARdomDash
     }
     public class SwipeDetector : MonoBehaviour
     {
-        // Serialized fields
-        [Header("References")]
-        [SerializeField]
-        [Tooltip("Reference to game manager object")]
-        private GameManager _gameManager;
+        // Events
+        public static event Action OnJump;
+        public static event Action OnTurnRight;
+        public static event Action OnTurnLeft;
+        public static event Action OnRoll;
+
+        // // Serialized fields
+        // [Header("References")]
+        // [SerializeField]
+        // [Tooltip("Reference to game manager object")]
+        // private GameManager _gameManager;
 
         // Other attributes
         
@@ -34,11 +43,11 @@ namespace ARdomDash
 
         private void Start()
         {
-            // Check references
-            if (_gameManager == null)
-            {
-                Debug.LogError("Unknown game manager");
-            }
+            // // Check references
+            // if (_gameManager == null)
+            // {
+            //     Debug.LogError("Unknown game manager");
+            // }
         }
 
         private void OnEnable()
@@ -55,6 +64,11 @@ namespace ARdomDash
         {
             Touch.onFingerDown -= HandleFingerDown;
             Touch.onFingerUp -= HandleFingerUp;
+        }
+
+        public void Update()
+        {
+            HandleKeyboardInputs();
         }
 
         private void HandleFingerDown(Finger finger)
@@ -92,12 +106,14 @@ namespace ARdomDash
                 if (delta.x > 0)
                 {
                     Debug.Log("Swipe Right");
-                    _gameManager.HandleSwipe(SwipeDirection.Right);
+                    // _gameManager.HandleSwipe(SwipeDirection.Right);
+                    OnTurnRight?.Invoke();
                 }
                 else
                 {   
                     Debug.Log("Swipe Left");
-                    _gameManager.HandleSwipe(SwipeDirection.Left);
+                    // _gameManager.HandleSwipe(SwipeDirection.Left);
+                    OnTurnLeft?.Invoke();
                 }
             }
             else
@@ -105,13 +121,35 @@ namespace ARdomDash
                 if (delta.y > 0)
                 {
                     Debug.Log("Swipe Up");
-                    _gameManager.HandleSwipe(SwipeDirection.Up);
+                    // _gameManager.HandleSwipe(SwipeDirection.Up);
+                    OnJump?.Invoke();
                 }
                 else
                 {
                     Debug.Log("Swipe Down");
-                    _gameManager.HandleSwipe(SwipeDirection.Down);
+                    // _gameManager.HandleSwipe(SwipeDirection.Down);
+                    OnRoll?.Invoke();
                 }
+            }
+        }
+
+        public void HandleKeyboardInputs()
+        {
+            if (Keyboard.current.iKey.wasPressedThisFrame)
+            {
+                OnJump?.Invoke();
+            }
+            else if (Keyboard.current.kKey.wasPressedThisFrame)
+            {
+                OnRoll?.Invoke();
+            }
+            else if (Keyboard.current.lKey.wasPressedThisFrame)
+            {
+                OnTurnRight?.Invoke();
+            }
+            else if (Keyboard.current.jKey.wasPressedThisFrame)
+            {
+                OnTurnLeft?.Invoke();
             }
         }
     }

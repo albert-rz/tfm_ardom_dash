@@ -1,5 +1,5 @@
+using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace ARdomDash
 {
@@ -15,17 +15,35 @@ namespace ARdomDash
         [SerializeField]
         private CharacterSettings _character;
 
+        // Events
+        public static event Action OnCellPassed;
+        
+        // Private fields
         private CharacterState _prevState = CharacterState.Idle;
-        private SessionState _prevSessionState;
+        private SessionState _prevSessionState = SessionState.Init;
 
         private Animator _animator;
         private GameObject _joker;
 
-        public float _rotationSpeed = 0f; // degrees per second
+        private float _rotationSpeed = 720f; // degrees per second
         private bool _isRotating = false;
         private Quaternion _targetRotation;
 
-        private void Awake()
+        private Vector3 _targetPosition;
+        private GameObject _currentCell;
+
+        private float _speed = 0.2f;
+
+        public void OnEnable()
+        {
+            // Init events
+            SwipeDetector.OnJump += Jump;
+            SwipeDetector.OnTurnRight += TurnRight;
+            SwipeDetector.OnTurnLeft += TurnLeft;
+            SwipeDetector.OnRoll += Roll;
+        }
+
+        public void Awake()
         {
             _animator = GetComponentInChildren<Animator>();
             if (_animator == null)
@@ -40,7 +58,7 @@ namespace ARdomDash
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-
+            ClearAllTriggers();
         }
 
         // Update is called once per frame
@@ -48,15 +66,15 @@ namespace ARdomDash
         {
             UpdateStateFrom(_session.state);
             UpdateAnimator();
-            HandleKeyboardInputs();
 
             if (_isRotating)
             {
+                Debug.Log($"lkasdjflkasdjflksjdfkl;sdjflksjdflk;jasdklf {_rotationSpeed * Time.deltaTime} {_rotationSpeed} {Time.deltaTime}");
                 transform.rotation = Quaternion.RotateTowards(
                     transform.rotation,
                     _targetRotation,
-                    // _rotationSpeed * Time.deltaTime
-                    5f
+                    _rotationSpeed * Time.deltaTime
+                    // 7f
                 );
 
                 // Stop when close enough
@@ -66,43 +84,57 @@ namespace ARdomDash
                     _isRotating = false;
                 }
             }
+
+            if (_character.state == CharacterState.Running || _character.state == CharacterState.Jumping)
+            {
+                if (_targetPosition != null)
+                {
+                    transform.position = Vector3.MoveTowards(
+                        transform.position,
+                        _targetPosition,
+                        _speed * Time.deltaTime
+                    );
+                }
+            }
+
+            // Debug.Log($"{_character.state} {transform.position} {_targetPosition}");
+        }
+
+        public void OnApplicationQuit()
+        {
+            _character.state = CharacterState.Idle;
         }
 
         private void UpdateStateFrom(SessionState state)
         {
-            if (_session.state  == _prevSessionState)
+            if (state == _prevSessionState)
             {
                 return;
             }
 
-            Debug.Log($"Prev session state: {_prevSessionState} new session state: {_session.state}");
-            _prevSessionState = _session.state ;
+            _prevSessionState = state;
 
             switch (state)
             {
                 case SessionState.Scanning:
                     _character.state = CharacterState.Idle;
                     break;
+                case SessionState.InitCountdown:
                 case SessionState.Countdown:
                     _character.state = CharacterState.Ready;
                     break;
+                case SessionState.InitPlaying:
                 case SessionState.Playing:
                     _character.state = CharacterState.Running;
                     break;
                 default:
-                    Debug.LogWarning("Unknown session state");
+                    Debug.LogError("Unknown session state");
                     break;
             }
         }
 
         private void UpdateAnimator()
         {
-            if (_animator == null)
-            {
-                Debug.LogError("Animator component is missing");
-                return;
-            }
-
             if (_character.state  == _prevState)
             {
                 return;
@@ -112,7 +144,7 @@ namespace ARdomDash
 
             Debug.Log($"Updating animator to state: {_character.state }");
 
-            ClearAllTriggers();
+            // ClearAllTriggers();
 
             switch (_character.state )
             {
@@ -141,26 +173,6 @@ namespace ARdomDash
             {
                 _joker.transform.localPosition = Vector3.zero;
                 _joker.transform.localRotation = Quaternion.identity;
-            }
-        }
-
-        public void HandleKeyboardInputs()
-        {
-            if (Keyboard.current.iKey.wasPressedThisFrame)
-            {
-                Jump();
-            }
-            else if (Keyboard.current.kKey.wasPressedThisFrame)
-            {
-                Roll();
-            }
-            else if (Keyboard.current.lKey.wasPressedThisFrame)
-            {
-                TurnRight();
-            }
-            else if (Keyboard.current.jKey.wasPressedThisFrame)
-            {
-                TurnLeft();
             }
         }
 
@@ -224,6 +236,49 @@ namespace ARdomDash
                 {
                     _animator.ResetTrigger(param.name);
                 }
+            }
+        }
+
+        void OnTriggerEnter(Collider other)
+        {
+            if (other.gameObject.layer == Layers.WAYPOINT_STRAIGHT)
+            {
+                Debug.Log($"New waypoint - layer: {other.gameObject.layer} pos: {other.transform.position} character pos: {transform.position}");
+                _targetPosition = other.transform.position;
+            }
+            else if (other.gameObject.layer == Layers.GROUND)
+            {
+                // Debug.Log($"Character is in new cell: {other.gameObject.transform.position}");
+            }
+            else
+            {
+                Debug.Log($"Collision with {other.gameObject.layer}");
+            }
+        }
+
+        void OnTriggerExit(Collider other)
+        {
+            if (other.gameObject.layer == Layers.GROUND)
+            {
+                if (other.gameObject.transform.position != _currentCell.transform.position)
+                {
+                    // Debug.Log($"Exiting cell in {other.transform.position}");
+                    Debug.Log($"Passed cell in pos: {other.gameObject.transform.position} current pos: {_currentCell.transform.position} cell to delete");
+                    OnCellPassed?.Invoke();
+                }
+            }
+        }
+
+        void OnCollisionEnter(Collision collision)
+        {
+            if (collision.collider.gameObject.layer == Layers.WALL)
+            {
+                Debug.Log("Character hit wall");
+            }
+            else if (collision.collider.gameObject.layer == Layers.GROUND)
+            {
+                Debug.Log($"Character is in new cell: {collision.collider.gameObject.transform.position}");
+                _currentCell = collision.collider.gameObject;
             }
         }
     }

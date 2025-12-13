@@ -1,7 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
 
 namespace ARdomDash
 {
@@ -27,19 +27,38 @@ namespace ARdomDash
 
         // Private attributes
         private Queue<GameObject> _allCells = new Queue<GameObject>();
+        private PathGenerator _pathGen;
+
+        public void OnEnable()
+        {
+            // Init events
+            ARdomDashCharacterController.OnCellPassed += AddAndPop;
+        }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
             Debug.Log("A new plane was created");
+            InitPath();
         }
 
         // Update is called once per frame
         void Update()
         {
-            
         }
 
+        public void InitPath()
+        {
+            // Initialize path generator
+            _pathGen = new PathGenerator();
+            _pathGen.Start();
+            _pathGen.Show(true);
+
+            foreach (Cell cell in _pathGen.VisibleCells)
+            {
+                AddCell(cell);
+            }
+        }
         public void AddCell(Cell cell)
         {
             GameObject obj;
@@ -62,12 +81,13 @@ namespace ARdomDash
             obj.name += $"_{cell.Row}_{cell.Col}";
             obj.transform.parent = _path.transform;
 
-            float x = (cell.Col - 5) * 0.4f;
-            float y = (5 - cell.Row) * 0.4f;
+            int center = _pathGen.SIZE / 2;
+            float x = (cell.Col - center) * 0.4f;
+            float y = (center - cell.Row) * 0.4f;
 
             obj.transform.localPosition = new Vector3(x, 0f, y);
             obj.transform.localRotation = Quaternion.identity;
-            obj.transform.localScale = new Vector3(0.1f, 0.1f, 0.1f);
+            obj.transform.localScale = new Vector3(1f, 1f, 1f);
 
             switch (cell.Direction)
             {
@@ -90,10 +110,44 @@ namespace ARdomDash
             _allCells.Enqueue(obj);
         }
 
+        public void AddAndPop()
+        {
+            AddCell(_pathGen.NewCell());
+            PopTailCell();
+        }
+
         public void PopTailCell()
         {
             GameObject tailCell = _allCells.Dequeue();
-            Destroy(tailCell);
+            // Destroy(tailCell, 0.5f);
+            StartCoroutine(FadeOut(tailCell, 0.5f)); 
         }
+
+        IEnumerator FadeOut(GameObject obj, float duration)
+        {
+            float t = 0f;
+
+            Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
+
+            while (t < duration)
+            {
+                t += Time.deltaTime;
+                // float alpha = Mathf.Lerp(1f, 0f, t / duration);
+                float alpha = Mathf.SmoothStep(1f, 0f, t / duration);
+
+                foreach (var renderer in renderers)
+                {
+                    Color color = renderer.material.color;
+                    color.a = alpha;
+                    renderer.material.color = color;
+                }
+
+                yield return null;
+            }
+
+            Destroy(obj);
+        }
+
+        
     }
 }

@@ -98,13 +98,13 @@ namespace ARdomDash
         public int BOUND_INNER { get; }
         public int BOUND_WALL { get; }
 
-        public PathGenerator(int size = 11, int numVisible = 7)
+        public PathGenerator(int size = 13, int numVisible = 7)
         {
             SIZE = size;
             NUM_VISIBLE = numVisible;
-            MIN_STRAIGHT = 2;
+            MIN_STRAIGHT = 4;
             BOUND_INNER = 8;
-            BOUND_WALL = 2;
+            BOUND_WALL = 4;
 
             _visibleCells = new List<Cell>();
             _random = new Random();
@@ -123,15 +123,6 @@ namespace ARdomDash
         public Direction Direction => _direction;
 
         public List<Cell> VisibleCells => _visibleCells;
-        // {
-        //     get
-        //     {
-        //         var list = new List<Cell>();
-        //         foreach (var (r, c, code, direction) in _visibleCells)
-        //             list.Add(new Cell(r, c, code, direction));
-        //         return list;
-        //     }
-        // }
 
         public Code[,] Board => _board;
 
@@ -233,7 +224,6 @@ namespace ARdomDash
         public Cell Append(int row, int col, Code code, bool autopop = true)
         {
             Cell cell = new Cell(row, col, code, _direction);
-            Debug.Log(cell.ToString());
             _visibleCells.Add(cell);
 
             _board[row, col] = code;

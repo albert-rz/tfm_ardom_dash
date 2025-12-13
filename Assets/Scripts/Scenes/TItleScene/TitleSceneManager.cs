@@ -65,9 +65,9 @@ namespace ARdomDash
             // Set build info
             _buildInfo.text = $"{Application.version}";
 
-            if (Constants.BuildId.Length > 0)
+            if (Constants.BUILD_ID.Length > 0)
             {
-                _buildInfo.text += $" - {Constants.BuildId}";
+                _buildInfo.text += $" - {Constants.BUILD_ID}";
             }
 
             // Update attributes

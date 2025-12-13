@@ -17,7 +17,7 @@ namespace ARdomDash
     {
         public CharacterState state;
 
-        public void Onable()
+        public void Awake()
         {
             state = CharacterState.Idle;
         }

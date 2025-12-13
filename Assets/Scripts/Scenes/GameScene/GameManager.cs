@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using UnityEngine;
@@ -8,18 +9,9 @@ namespace ARdomDash
     public class GameManager : MonoBehaviour
     {
         // Serialized fields
-        [Header("Subscriptable Objects")]
-        [Tooltip("Reference to session settings")]
-        [SerializeField]
-        private SessionSettings _session;
-
         [Header("Prefabs")]
         [SerializeField]
         private GameObject _planePrefab;
-
-        [Tooltip("Reference to character controller object")]
-        [SerializeField]
-        private ARdomDashCharacterController _character;
 
         [Header("References")]
         [Tooltip("Reference to object spawner")]
@@ -30,22 +22,30 @@ namespace ARdomDash
         [SerializeField]
         private SwipeDetector _swipeDetector;
 
+        // Subscriptable objects
+        private SessionSettings _session;
 
         // Private fields
 
         // Current plane prefab in use
         private GameObject _currentPlane;
-
-        private PathGenerator _pathGen;
-        private PathManager _pathManager;
-
+        
+        private void OnEnable()
+        {
+            // Get settings
+            _session = Resources.Load<SessionSettings>("SessionSettings");
+            if (_session == null)
+            {
+                Debug.LogError("Session settings not found!");   
+            }
+        }
 
         private void Start()
         {
             // Check subscriptable objects
-            Debug.Log($"Session found: {_session ==null}");
-            Debug.Log($"Plane prefab found: {_planePrefab == null}");
-            Debug.Log($"Swipe detector found: {_swipeDetector == null}");
+            Debug.Log($"Session found: {_session != null}");
+            Debug.Log($"Plane prefab found: {_planePrefab != null}");
+            Debug.Log($"Swipe detector found: {_swipeDetector != null}");
 
             #if UNITY_EDITOR
             Debug.Log("Within Unity Editor - Instantiating _planePrefab");
@@ -59,12 +59,10 @@ namespace ARdomDash
             if (planeObj != null)
             {
                 _session.planeActive = true;
-                _pathManager = planeObj.GetComponent<PathManager>();
             }
             else
             {
                 _session.planeActive = false;
-                _pathManager = null;
             }
             #endif
 
@@ -74,11 +72,6 @@ namespace ARdomDash
             #else
             _session.state = SessionState.Scanning;
             #endif
-
-            // Initialize path generator
-            _pathGen = new PathGenerator();
-            _pathGen.Start();
-            _pathGen.Show(true);
 
             // Initialize spawner
             spawner.objectPrefabs.Add(_planePrefab);
@@ -95,7 +88,6 @@ namespace ARdomDash
                     break;
 
                 case SessionState.InitCountdown:
-                    HandleInitCountdown();
                     _session.state = SessionState.Countdown;
                     break;
 
@@ -103,13 +95,17 @@ namespace ARdomDash
                     break;
 
                 case SessionState.InitPlaying:
-                    InvokeRepeating("AddAndPop", 0f, 0.1f);
                     _session.state = SessionState.Playing;
                     break;
 
                 case SessionState.Playing:
                     break;
             }
+        }
+
+        public void OnApplicationQuit()
+        {
+            _session.state = SessionState.Init;
         }
 
         public void HandleScan()
@@ -134,63 +130,6 @@ namespace ARdomDash
                     spawner.objectPrefabs.Add(_currentPlane);
                 }
             }
-        }
-
-        public void HandleInitCountdown()
-        {
-            if (!_session.planeActive)
-            {
-                Debug.LogError("We shouldn't be here");
-                return;
-            }
-
-            _pathManager = GameObject.FindWithTag("ReferencePlane").GetComponent<PathManager>();
-            if (_pathManager == null)
-            {
-                Debug.Log("There is no object with tag: ReferencePlane");
-                return;
-            }
-          
-            // _character = GameObject.FindWithTag("Character").GetComponent<ARdomDashCharacterController>();
-            // if (_character == null)
-            // {
-            //     Debug.Log("There is no object with tag: Character");
-            //     return;
-            // }
-
-            foreach (Cell cell in _pathGen.VisibleCells)
-            {
-                _pathManager.AddCell(cell);
-            }
-        }
-
-        public void HandleSwipe(SwipeDirection direction)
-        {
-            switch (direction)
-            {
-                case SwipeDirection.Up:
-                    _character.Jump();
-                    break;
-                case SwipeDirection.Down:
-                    _character.Roll();
-                    break;
-                case SwipeDirection.Right:
-                    _character.TurnRight();
-                    break;
-                case SwipeDirection.Left:
-                    _character.TurnLeft();
-                    break;
-                default:
-                    break;
-            }
-
-        }
-
-        private void AddAndPop()
-        {
-            Debug.Log("Adding new cell");
-            _pathManager.AddCell(_pathGen.NewCell());
-            _pathManager.PopTailCell();
         }
     }
 }

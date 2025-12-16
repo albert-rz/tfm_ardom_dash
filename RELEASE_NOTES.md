@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.3.0 (2024-12-16)
+
+### 🚀 New Features
+
+* Added PathGenerator and PathManager.
+* Implemented character movement following waypoints.
+
 ## 0.2.0 (2025-11-25)
 
 ### 🚀 New Features

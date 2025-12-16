@@ -23,11 +23,8 @@ namespace ARdomDash
         public static event Action OnTurnLeft;
         public static event Action OnRoll;
 
-        // // Serialized fields
-        // [Header("References")]
-        // [SerializeField]
-        // [Tooltip("Reference to game manager object")]
-        // private GameManager _gameManager;
+        // Subscriptable objects
+        private SessionSettings _session;
 
         // Other attributes
         
@@ -40,15 +37,6 @@ namespace ARdomDash
         private Vector2 _startPos;
         private float _startTime;
         private bool _swiping = false;
-
-        private void Start()
-        {
-            // // Check references
-            // if (_gameManager == null)
-            // {
-            //     Debug.LogError("Unknown game manager");
-            // }
-        }
 
         private void OnEnable()
         {
@@ -66,13 +54,34 @@ namespace ARdomDash
             Touch.onFingerUp -= HandleFingerUp;
         }
 
+        private void Start()
+        {
+            // Get settings
+            _session = Resources.Load<SessionSettings>("SessionSettings");
+            if (_session == null)
+            {
+                Debug.LogError("Session settings not found!");   
+            }
+        }
+
         public void Update()
         {
+            if (_session.state != SessionState.Playing)
+            {
+                return;
+            }
+
             HandleKeyboardInputs();
         }
 
         private void HandleFingerDown(Finger finger)
         {
+            if (_session.state != SessionState.Playing)
+            {
+                Debug.Log($"Ignoring swipe because state is not playing - state: {_session.state}");
+                return;
+            }
+
             _swiping = true;
             _startPos = finger.screenPosition;
             _startTime = Time.time;
@@ -80,6 +89,12 @@ namespace ARdomDash
 
         private void HandleFingerUp(Finger finger)
         {
+            if (_session.state != SessionState.Playing)
+            {
+                Debug.Log($"Ignoring swipe because state is not playing - state: {_session.state}");
+                return;
+            }
+
             if (!_swiping)
             {
                 return;

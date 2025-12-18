@@ -18,10 +18,6 @@ namespace ARdomDash
         [SerializeField]
         private ObjectSpawner spawner;
 
-        [Tooltip("Reference to swipe detector")]
-        [SerializeField]
-        private SwipeDetector _swipeDetector;
-
         // Subscriptable objects
         private SessionSettings _session;
 
@@ -45,7 +41,6 @@ namespace ARdomDash
             // Check subscriptable objects
             Debug.Log($"Session found: {_session != null}");
             Debug.Log($"Plane prefab found: {_planePrefab != null}");
-            Debug.Log($"Swipe detector found: {_swipeDetector != null}");
 
             #if UNITY_EDITOR
             Debug.Log("Within Unity Editor - Instantiating _planePrefab");

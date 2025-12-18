@@ -121,13 +121,11 @@ namespace ARdomDash
                 if (delta.x > 0)
                 {
                     Debug.Log("Swipe Right");
-                    // _gameManager.HandleSwipe(SwipeDirection.Right);
                     OnTurnRight?.Invoke();
                 }
                 else
                 {   
                     Debug.Log("Swipe Left");
-                    // _gameManager.HandleSwipe(SwipeDirection.Left);
                     OnTurnLeft?.Invoke();
                 }
             }
@@ -136,13 +134,11 @@ namespace ARdomDash
                 if (delta.y > 0)
                 {
                     Debug.Log("Swipe Up");
-                    // _gameManager.HandleSwipe(SwipeDirection.Up);
                     OnJump?.Invoke();
                 }
                 else
                 {
                     Debug.Log("Swipe Down");
-                    // _gameManager.HandleSwipe(SwipeDirection.Down);
                     OnRoll?.Invoke();
                 }
             }

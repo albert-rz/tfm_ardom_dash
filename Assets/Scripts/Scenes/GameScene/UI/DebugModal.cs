@@ -32,6 +32,10 @@ namespace ARdomDash
         [SerializeField]
         private TextMeshProUGUI _characterStateText;
 
+        [Tooltip("Referene to grounded text")]
+        [SerializeField]
+        private TextMeshProUGUI _groundedText;
+
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
@@ -59,6 +63,11 @@ namespace ARdomDash
             {
                 Debug.LogError("Plane Active Text reference is missing in DebugModal");
             }
+
+            if (_groundedText == null)
+            {
+                Debug.LogError("Grounded Text reference is missing in DebugModal");
+            }
         }
 
         // Update is called once per frame
@@ -68,6 +77,7 @@ namespace ARdomDash
             _sessionText.text = $"Session: {_session.state}";
             _planeActiveText.text = $"Plane active: {_session.planeActive}";
             _characterStateText.text = $"Character: {_character.state}";
+            _groundedText.text = $"Grounded: {_character.grounded}";
         }
     }
 }

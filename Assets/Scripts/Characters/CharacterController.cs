@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.TextCore.Text;
 
 namespace ARdomDash
 {
@@ -52,7 +54,6 @@ namespace ARdomDash
             }
 
             _joker = transform.GetChild(0).gameObject;
-            
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -64,17 +65,26 @@ namespace ARdomDash
         // Update is called once per frame
         void Update()
         {
+            // var foo = 0.05f;
+            // var bar = new Vector3(0f, 0.01f, 0f);
+            // _character.grounded = Physics.Raycast(transform.position + foo, Vector3.down + bar, foo, Layers.GROUND);
+
             UpdateStateFrom(_session.state);
+            UpdateGrounded();
             UpdateAnimator();
+
+            if (_character.state != CharacterState.Running && _character.state != CharacterState.Jumping)
+            {
+                // Do nothing
+                return;
+            }
 
             if (_isRotating)
             {
-                Debug.Log($"lkasdjflkasdjflksjdfkl;sdjflksjdflk;jasdklf {_rotationSpeed * Time.deltaTime} {_rotationSpeed} {Time.deltaTime}");
                 transform.rotation = Quaternion.RotateTowards(
                     transform.rotation,
                     _targetRotation,
                     _rotationSpeed * Time.deltaTime
-                    // 7f
                 );
 
                 // Stop when close enough
@@ -85,19 +95,19 @@ namespace ARdomDash
                 }
             }
 
-            if (_character.state == CharacterState.Running || _character.state == CharacterState.Jumping)
+            if (!_character.grounded)
             {
-                if (_targetPosition != null)
-                {
-                    transform.position = Vector3.MoveTowards(
-                        transform.position,
-                        _targetPosition,
-                        _speed * Time.deltaTime
-                    );
-                }
+                _character.state = CharacterState.Falling;
             }
 
-            // Debug.Log($"{_character.state} {transform.position} {_targetPosition}");
+            if (_targetPosition != null)
+            {
+                transform.position = Vector3.MoveTowards(
+                    transform.position,
+                    _targetPosition,
+                    _speed * Time.deltaTime
+                );
+            }
         }
 
         public void OnApplicationQuit()
@@ -163,6 +173,9 @@ namespace ARdomDash
                     _animator.SetTrigger("roll");
                     break;
                 case CharacterState.Falling:
+                    _animator.SetTrigger("falling");
+                    break;
+                case CharacterState.Dead:
                     break;
                 default:
                     Debug.LogWarning("Unknown character state");
@@ -176,8 +189,33 @@ namespace ARdomDash
             }
         }
 
+        private void UpdateGrounded()
+        {
+            var origin = transform.position + new Vector3(0f, 0.05f, 0f);
+            var direction = Vector3.down;
+            var distance = 0.1f;
+
+            LayerMask mask = LayerMask.GetMask("Ground");
+            _character.grounded = Physics.Raycast(origin, direction, distance, mask);
+            
+            if (_character.grounded)
+            {
+                Debug.DrawRay(origin, Vector3.down * distance, Color.green);
+            }
+            else
+            {
+                Debug.DrawRay(origin, Vector3.down * distance, Color.red);
+            }
+        }
+
         public void Jump()
         {
+            if (_character.state != CharacterState.Running)
+            {
+                Debug.Log($"Skip jump because character is not running - state: {_character.state}");
+                return;
+            }
+
             Debug.Log("Jump!");
             _character.state = CharacterState.Jumping;
         }
@@ -190,6 +228,12 @@ namespace ARdomDash
 
         public void Roll()
         {
+            if (_character.state != CharacterState.Running)
+            {
+                Debug.Log($"Skip roll because character is not running - state: {_character.state}");
+                return;
+            }
+
             Debug.Log("Rolling");
             _character.state = CharacterState.Rolling;
         }
@@ -202,6 +246,12 @@ namespace ARdomDash
 
         public void TurnRight()
         {
+            if (_character.state != CharacterState.Running)
+            {
+                Debug.Log($"Skip turn right because character is not running - state: {_character.state}");
+                return;
+            }
+
             Debug.Log("Turning right");
             
             if (_isRotating)
@@ -216,6 +266,12 @@ namespace ARdomDash
 
         public void TurnLeft()
         {
+            if (_character.state != CharacterState.Running)
+            {
+                Debug.Log($"Skip turn left because character is not running - state: {_character.state}");
+                return;
+            }
+
             Debug.Log("Turning left");
             
             if (_isRotating)
@@ -243,16 +299,20 @@ namespace ARdomDash
         {
             if (other.gameObject.layer == Layers.WAYPOINT_STRAIGHT)
             {
-                Debug.Log($"New waypoint - layer: {other.gameObject.layer} pos: {other.transform.position} character pos: {transform.position}");
+                Debug.Log($"New waypoint - layer: {other.gameObject.layer} pos: {other.transform.position}");
                 _targetPosition = other.transform.position;
             }
             else if (other.gameObject.layer == Layers.GROUND)
             {
-                // Debug.Log($"Character is in new cell: {other.gameObject.transform.position}");
+                Debug.Log($"Character is in new cell: {other.gameObject.transform.position}");
+            }
+            else if (other.gameObject.layer == Layers.POOL_BASE)
+            {
+                // Nothing
             }
             else
             {
-                Debug.Log($"Collision with {other.gameObject.layer}");
+                Debug.Log($"Trigger collision with {other.gameObject.layer}");
             }
         }
 
@@ -262,8 +322,7 @@ namespace ARdomDash
             {
                 if (other.gameObject.transform.position != _currentCell.transform.position)
                 {
-                    // Debug.Log($"Exiting cell in {other.transform.position}");
-                    Debug.Log($"Passed cell in pos: {other.gameObject.transform.position} current pos: {_currentCell.transform.position} cell to delete");
+                    Debug.Log($"Passed cell in pos: {other.gameObject.transform.position}");
                     OnCellPassed?.Invoke();
                 }
             }
@@ -279,6 +338,39 @@ namespace ARdomDash
             {
                 Debug.Log($"Character is in new cell: {collision.collider.gameObject.transform.position}");
                 _currentCell = collision.collider.gameObject;
+            }
+            else if (collision.collider.gameObject.layer == Layers.POOL_BASE)
+            {
+                Debug.Log("Character is at the bottom of the pool");
+                _character.state = CharacterState.Dead;
+            }
+            else if (collision.collider.gameObject.layer == Layers.BARRIER)
+            {
+                Debug.Log($"Collision with barrier: {collision.collider.gameObject.name} parent: {collision.collider.gameObject.transform.parent}");
+            }
+            else
+            {
+                Debug.Log($"Collision with {collision.collider.gameObject.layer}");
+            }
+        }
+
+        public void OnCollisionExit(Collision collision)
+        {
+            if (collision.collider.gameObject.layer == Layers.GROUND)
+            {
+                // _character.state = CharacterState.Falling;
+
+                // Debug.Log($"Character lost contact with ground cell, checking raycast - isGrounded: {_isGrounded}");
+
+                // if (!_isGrounded)
+                // {
+                //     _character.state = CharacterState.Falling;
+                    
+                //     Rigidbody rb = GetComponent<Rigidbody>();
+                //     rb.constraints = RigidbodyConstraints.FreezePosition | RigidbodyConstraints.FreezeRotation;
+                //     rb.useGravity = false;
+                //     // rb.constraints = RigidbodyConstraints.FreezePosition;
+                // }
             }
         }
     }

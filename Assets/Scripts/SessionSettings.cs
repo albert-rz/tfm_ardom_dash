@@ -4,12 +4,15 @@ namespace ARdomDash
 {
     public enum SessionState
     {
+        Unknown,
         Init,
         Scanning,
         InitCountdown,
         Countdown,
         InitPlaying,
         Playing,
+        Continue,
+        Reset,
     }
 
     [CreateAssetMenu(fileName = "SessionSettings", menuName = "Scriptable Objects/SessionSetings")]

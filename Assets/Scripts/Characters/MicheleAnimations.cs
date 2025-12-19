@@ -22,11 +22,7 @@ namespace ARdomDash
         // Update is called once per frame
         void Update()
         {
-            // These two lines are really necessary
-            // Otherwise the animation move the animations respect to its
-            // game object container
-            // transform.localPosition = Vector3.zero;
-            // transform.rotation = Quaternion.identity;
+
         }
 
         public void OnJumpEnded()
@@ -39,6 +35,12 @@ namespace ARdomDash
         {
             Debug.Log("Roll animation ended!");
             _character.OnRollEnded();
+        }
+
+        public void OnDrown()
+        {
+            Debug.Log("Drown animation ended");
+            _character.OnDrown();
         }
     }
 }

@@ -33,6 +33,13 @@ namespace ARdomDash
         {
             // Init events
             ARdomDashCharacterController.OnCellPassed += AddAndPop;
+            GameManager.OnResetPath += ResetPath;
+        }
+
+        public void OnDisable()
+        {
+            ARdomDashCharacterController.OnCellPassed -= AddAndPop;
+            GameManager.OnResetPath -= ResetPath;
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -54,10 +61,23 @@ namespace ARdomDash
             _pathGen.Start();
             _pathGen.Show(true);
 
+            float delay = 0f;
             foreach (Cell cell in _pathGen.VisibleCells)
             {
-                AddCell(cell);
+                // AddCell(cell);
+                StartCoroutine(DelayedAddCell(cell, delay));
+                delay += 0.1f;
             }
+        }
+
+        public void ResetPath()
+        {
+            while (_allCells.Count > 0)
+            {
+                PopTailCell(0f);
+            }
+
+            InitPath();
         }
         public void AddCell(Cell cell)
         {
@@ -78,7 +98,6 @@ namespace ARdomDash
                     throw new Exception("Unknown cell code");
             } 
 
-            obj.name += $"_{cell.Row}_{cell.Col}";
             obj.transform.parent = _path.transform;
 
             int center = _pathGen.SIZE / 2;
@@ -110,17 +129,23 @@ namespace ARdomDash
             _allCells.Enqueue(obj);
         }
 
+        private IEnumerator DelayedAddCell(Cell cell, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            AddCell(cell);
+        }
+
         public void AddAndPop()
         {
             AddCell(_pathGen.NewCell());
             PopTailCell();
         }
 
-        public void PopTailCell()
+        public void PopTailCell(float delay = 0.5f)
         {
             GameObject tailCell = _allCells.Dequeue();
-            // Destroy(tailCell, 0.5f);
-            StartCoroutine(FadeOut(tailCell, 0.5f)); 
+            Destroy(tailCell, delay);
+            // StartCoroutine(FadeOut(tailCell, 0.5f)); 
         }
 
         IEnumerator FadeOut(GameObject obj, float duration)
@@ -147,7 +172,5 @@ namespace ARdomDash
 
             Destroy(obj);
         }
-
-        
     }
 }

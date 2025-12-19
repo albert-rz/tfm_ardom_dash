@@ -7,25 +7,22 @@ namespace ARdomDash
 {
     public class ARdomDashCharacterController : MonoBehaviour
     {
-        // Serialized fields
-        [Header("Subscriptable Objects")]
-        [Tooltip("Reference to session settings")]
-        [SerializeField]
-        private SessionSettings _session;
-
-        [Tooltip("Reference to character settings")]
-        [SerializeField]
-        private CharacterSettings _character;
-
         // Events
         public static event Action OnCellPassed;
+
+        // Subscriptable objects
+        private SessionSettings _session;
+        // Private fields
+        private CharacterSettings _character;
         
         // Private fields
         private CharacterState _prevState = CharacterState.Idle;
         private SessionState _prevSessionState = SessionState.Init;
 
         private Animator _animator;
-        private GameObject _joker;
+
+        private Vector3 _startPos;
+        private Quaternion _startRot;
 
         private float _rotationSpeed = 720f; // degrees per second
         private bool _isRotating = false;
@@ -38,11 +35,35 @@ namespace ARdomDash
 
         public void OnEnable()
         {
+            // Get settings
+            _session = Resources.Load<SessionSettings>("SessionSettings");
+            if (_session == null)
+            {
+                Debug.LogError("Session settings not found!");   
+            }
+
+            _character = Resources.Load<CharacterSettings>("CharacterSettings");
+            if (_character == null)
+            {
+                Debug.LogError("Character settings not found");
+            }
+
             // Init events
             SwipeDetector.OnJump += Jump;
             SwipeDetector.OnTurnRight += TurnRight;
             SwipeDetector.OnTurnLeft += TurnLeft;
             SwipeDetector.OnRoll += Roll;
+            GameManager.OnResetCharacter += ResetCharacter;
+        }
+
+        public void OnDisable()
+        {
+            // Remove events
+            SwipeDetector.OnJump -= Jump;
+            SwipeDetector.OnTurnRight -= TurnRight;
+            SwipeDetector.OnTurnLeft -= TurnLeft;
+            SwipeDetector.OnRoll -= Roll;
+            GameManager.OnResetCharacter -= ResetCharacter;
         }
 
         public void Awake()
@@ -52,22 +73,35 @@ namespace ARdomDash
             {
                 Debug.LogError("Animator component not found");
             }
-
-            _joker = transform.GetChild(0).gameObject;
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
+            _startPos = transform.position;
+            _startRot = transform.rotation;
+
             ClearAllTriggers();
+        }
+
+        private void ResetCharacter()
+        {
+            transform.position = _startPos;
+            transform.rotation = _startRot;
+
+            _animator.SetTrigger("reset");
         }
 
         // Update is called once per frame
         void Update()
         {
-            // var foo = 0.05f;
-            // var bar = new Vector3(0f, 0.01f, 0f);
-            // _character.grounded = Physics.Raycast(transform.position + foo, Vector3.down + bar, foo, Layers.GROUND);
+            // if (_character.state != CharacterState.Idle && _character.state != CharacterState.Dead)
+            if (_character.state != CharacterState.Dead && _character.state != CharacterState.Falling)
+            {
+                Transform animTransform = transform.GetChild(0);
+                animTransform.localPosition = Vector3.zero;
+                animTransform.localRotation = Quaternion.identity;
+            }
 
             UpdateStateFrom(_session.state);
             UpdateGrounded();
@@ -110,11 +144,6 @@ namespace ARdomDash
             }
         }
 
-        public void OnApplicationQuit()
-        {
-            _character.state = CharacterState.Idle;
-        }
-
         private void UpdateStateFrom(SessionState state)
         {
             if (state == _prevSessionState)
@@ -137,8 +166,10 @@ namespace ARdomDash
                 case SessionState.Playing:
                     _character.state = CharacterState.Running;
                     break;
+                case SessionState.Continue:
+                    break;
                 default:
-                    Debug.LogError("Unknown session state");
+                    Debug.LogError($"Unknown session state: {state}");
                     break;
             }
         }
@@ -173,6 +204,7 @@ namespace ARdomDash
                     _animator.SetTrigger("roll");
                     break;
                 case CharacterState.Falling:
+                    _animator.SetBool("running", false);
                     _animator.SetTrigger("falling");
                     break;
                 case CharacterState.Dead:
@@ -180,12 +212,6 @@ namespace ARdomDash
                 default:
                     Debug.LogWarning("Unknown character state");
                     break;
-            }
-
-            if (_character.state != CharacterState.Idle)
-            {
-                _joker.transform.localPosition = Vector3.zero;
-                _joker.transform.localRotation = Quaternion.identity;
             }
         }
 
@@ -354,24 +380,9 @@ namespace ARdomDash
             }
         }
 
-        public void OnCollisionExit(Collision collision)
+        public void OnDrown()
         {
-            if (collision.collider.gameObject.layer == Layers.GROUND)
-            {
-                // _character.state = CharacterState.Falling;
-
-                // Debug.Log($"Character lost contact with ground cell, checking raycast - isGrounded: {_isGrounded}");
-
-                // if (!_isGrounded)
-                // {
-                //     _character.state = CharacterState.Falling;
-                    
-                //     Rigidbody rb = GetComponent<Rigidbody>();
-                //     rb.constraints = RigidbodyConstraints.FreezePosition | RigidbodyConstraints.FreezeRotation;
-                //     rb.useGravity = false;
-                //     // rb.constraints = RigidbodyConstraints.FreezePosition;
-                // }
-            }
+            _character.state = CharacterState.Dead;
         }
     }
 }

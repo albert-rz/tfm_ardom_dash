@@ -8,6 +8,10 @@ namespace ARdomDash
 {
     public class GameManager : MonoBehaviour
     {
+        // Events
+        public static event Action OnResetPath;
+        public static event Action OnResetCharacter;
+
         // Serialized fields
         [Header("Prefabs")]
         [SerializeField]
@@ -20,6 +24,8 @@ namespace ARdomDash
 
         // Subscriptable objects
         private SessionSettings _session;
+        // Private fields
+        private CharacterSettings _character;
 
         // Private fields
 
@@ -33,6 +39,12 @@ namespace ARdomDash
             if (_session == null)
             {
                 Debug.LogError("Session settings not found!");   
+            }
+
+            _character = Resources.Load<CharacterSettings>("CharacterSettings");
+            if (_character == null)
+            {
+                Debug.LogError("Character settings not found");
             }
         }
 
@@ -66,10 +78,8 @@ namespace ARdomDash
             _session.state = SessionState.InitCountdown;
             #else
             _session.state = SessionState.Scanning;
-            #endif
-
-            // Initialize spawner
             spawner.objectPrefabs.Add(_planePrefab);
+            #endif            
         }
 
         private void Update()
@@ -94,6 +104,22 @@ namespace ARdomDash
                     break;
 
                 case SessionState.Playing:
+                    if (_character.state == CharacterState.Dead)
+                    {
+                        _session.state = SessionState.Continue;
+                    }
+                    break;
+
+                case SessionState.Continue:
+                    break;
+
+                case SessionState.Reset:
+                    OnResetPath?.Invoke();
+                    OnResetCharacter?.Invoke();
+                    _session.state = SessionState.InitCountdown;
+                    break;
+
+                default:
                     break;
             }
         }
@@ -101,6 +127,7 @@ namespace ARdomDash
         public void OnApplicationQuit()
         {
             _session.state = SessionState.Init;
+            _character.state = CharacterState.Idle;
         }
 
         public void HandleScan()

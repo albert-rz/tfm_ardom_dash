@@ -24,10 +24,6 @@ namespace ARdomDash
         [SerializeField]
         private Image _effectSquare;
 
-        [Tooltip("Button for testing purposes only")]
-        [SerializeField]
-        private Button _testButton;
-
         // Effect related attributes
         float effectStartX = 0f;
         float effectStopX = 0f;
@@ -49,12 +45,6 @@ namespace ARdomDash
             }
             
             _effectSquare.gameObject.SetActive(false);
-
-            // Test button setup
-            if (_testButton != null)
-            {
-                _testButton.onClick.AddListener(() => SceneManager.LoadScene("TestScene"));
-            }
         }
 
         private void Start()
@@ -96,8 +86,11 @@ namespace ARdomDash
             // Handle tap event to start the game
             Debug.Log("Screen Tapped - Starting Game");
 
+            #if UNITY_EDITOR
+            SceneManager.LoadScene("TestScene");
+            #else
             SceneManager.LoadScene("GameScene");
-            // SceneManager.LoadScene("TestScene");
+            #endif
         }
     }
 }

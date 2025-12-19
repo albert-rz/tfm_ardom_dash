@@ -4,6 +4,7 @@ namespace ARdomDash
 {
     public enum CharacterState
     {
+        Unknown,
         Idle,
         Ready,
         Running,

@@ -10,6 +10,8 @@ namespace ARdomDash
     public static class Layers
     {
         public static int BARRIER = LayerMask.NameToLayer("Barrier");
+        public static int CHARACTER = LayerMask.NameToLayer("Character");
+        public static int DIAMOND = LayerMask.NameToLayer("Diamond");
         public static int GROUND = LayerMask.NameToLayer("Ground");
         public static int CHARACTER_BACK_DETECTOR = LayerMask.NameToLayer("CharacterBackDetector");
         public static int POOL_BASE = LayerMask.NameToLayer("PoolBase");

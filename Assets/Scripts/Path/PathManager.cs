@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.XR.CoreUtils;
 using UnityEngine;
 
 namespace ARdomDash
@@ -25,9 +26,14 @@ namespace ARdomDash
         [SerializeField]
         private GameObject _turnLeftCellPrefab;
 
+        [Tooltip("Yellow diamond prefab")]
+        [SerializeField]
+        private GameObject _yellowDiamond;
+
         // Private attributes
         private Queue<GameObject> _allCells = new Queue<GameObject>();
         private PathGenerator _pathGen;
+        private RewardJukebox _rewardJukebox;
 
         public void OnEnable()
         {
@@ -56,16 +62,20 @@ namespace ARdomDash
 
         public void InitPath()
         {
-            // Initialize path generator
+            // Init path generator
             _pathGen = new PathGenerator();
             _pathGen.Start();
             _pathGen.Show(true);
 
+            // Init reward jukebox
+            _rewardJukebox = new RewardJukebox();
+
+            // Add initial cells
             float delay = 0f;
             foreach (Cell cell in _pathGen.VisibleCells)
             {
                 // AddCell(cell);
-                StartCoroutine(DelayedAddCell(cell, delay));
+                StartCoroutine(DelayedAddCell(delay, cell, _rewardJukebox.Next()));
                 delay += 0.1f;
             }
         }
@@ -79,65 +89,74 @@ namespace ARdomDash
 
             InitPath();
         }
-        public void AddCell(Cell cell)
+        public void AddCell(Cell cell, GameReward reward)
         {
-            GameObject obj;
+            // Create cell game object
+            GameObject cellObj;
 
             switch(cell.Code)
             {
                 case Code.STRAIGHT:
-                    obj = Instantiate(_straightCellPrefab);
+                    cellObj = Instantiate(_straightCellPrefab, _path.transform);
                     break;
                 case Code.TURN_LEFT:
-                    obj = Instantiate(_turnLeftCellPrefab);
+                    cellObj = Instantiate(_turnLeftCellPrefab, _path.transform);
                     break;
                 case Code.TURN_RIGHT:
-                    obj = Instantiate(_turnRightCellPrefab);
+                    cellObj = Instantiate(_turnRightCellPrefab, _path.transform);
                     break;
                 default:
                     throw new Exception("Unknown cell code");
             } 
 
-            obj.transform.parent = _path.transform;
-
             int center = _pathGen.SIZE / 2;
             float x = (cell.Col - center) * 0.4f;
             float y = (center - cell.Row) * 0.4f;
 
-            obj.transform.localPosition = new Vector3(x, 0f, y);
-            obj.transform.localRotation = Quaternion.identity;
-            obj.transform.localScale = new Vector3(1f, 1f, 1f);
+            cellObj.transform.localPosition = new Vector3(x, 0f, y);
+            cellObj.transform.localRotation = Quaternion.identity;
+            cellObj.transform.localScale = new Vector3(1f, 1f, 1f);
 
             switch (cell.Direction)
             {
                 case Direction.NORTH:
                     break;
                 case Direction.SOUTH:
-                    obj.transform.Rotate(0f, 180f, 0f, Space.Self);
+                    cellObj.transform.Rotate(0f, 180f, 0f, Space.Self);
                     break;
                 case Direction.EAST:
-                    obj.transform.Rotate(0f, 90f, 0f, Space.Self);
+                    cellObj.transform.Rotate(0f, 90f, 0f, Space.Self);
                     break;
                 case Direction.WEST:
-                    obj.transform.Rotate(0f, -90f, 0f, Space.Self);
+                    cellObj.transform.Rotate(0f, -90f, 0f, Space.Self);
                     break;
                 default:
                     Debug.LogError("Unexpected direction");
                     break;
             }
 
-            _allCells.Enqueue(obj);
+            // Add reward
+            if (reward == GameReward.POINTS)
+            {
+                GameObject pointsObj  = Instantiate(_yellowDiamond, cellObj.GetNamedChild("RefpointOne").transform);
+                
+                pointsObj.transform.localPosition = new Vector3(0f, 0f, 0f);
+                pointsObj.transform.localRotation = Quaternion.identity;
+                pointsObj.transform.localScale = new Vector3(0.12f, 0.12f, 0.12f);
+            }
+
+            _allCells.Enqueue(cellObj);
         }
 
-        private IEnumerator DelayedAddCell(Cell cell, float delay)
+        private IEnumerator DelayedAddCell(float delay, Cell cell, GameReward reward)
         {
             yield return new WaitForSeconds(delay);
-            AddCell(cell);
+            AddCell(cell, reward);
         }
 
         public void AddAndPop()
         {
-            AddCell(_pathGen.NewCell());
+            AddCell(_pathGen.NewCell(), _rewardJukebox.Next());
             PopTailCell();
         }
 

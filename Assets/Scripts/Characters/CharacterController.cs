@@ -31,7 +31,7 @@ namespace ARdomDash
         private Vector3 _targetPosition;
         private GameObject _currentCell;
 
-        private float _speed = 0.2f;
+        private float _speed = 0.15f;
 
         public void OnEnable()
         {
@@ -81,6 +81,9 @@ namespace ARdomDash
             _startPos = transform.position;
             _startRot = transform.rotation;
 
+            _session.meters = 0;
+            _session.rewards = 0;
+
             ClearAllTriggers();
         }
 
@@ -90,6 +93,9 @@ namespace ARdomDash
             transform.rotation = _startRot;
 
             _animator.SetTrigger("reset");
+
+            _session.meters = 0;
+            _session.rewards = 0;
         }
 
         // Update is called once per frame
@@ -336,6 +342,11 @@ namespace ARdomDash
             {
                 // Nothing
             }
+            else if (other.gameObject.layer == Layers.DIAMOND)
+            {
+                Debug.Log("New reward");
+                _session.rewards += 1;
+            }
             else
             {
                 Debug.Log($"Trigger collision with {other.gameObject.layer}");
@@ -358,25 +369,25 @@ namespace ARdomDash
         {
             if (collision.collider.gameObject.layer == Layers.WALL)
             {
-                Debug.Log("Character hit wall");
+                // Debug.Log("Character hit wall");
             }
             else if (collision.collider.gameObject.layer == Layers.GROUND)
             {
-                Debug.Log($"Character is in new cell: {collision.collider.gameObject.transform.position}");
+                // Debug.Log($"Character is in new cell: {collision.collider.gameObject.transform.position}");
                 _currentCell = collision.collider.gameObject;
             }
             else if (collision.collider.gameObject.layer == Layers.POOL_BASE)
             {
-                Debug.Log("Character is at the bottom of the pool");
+                // Debug.Log("Character is at the bottom of the pool");
                 _character.state = CharacterState.Dead;
             }
             else if (collision.collider.gameObject.layer == Layers.BARRIER)
             {
-                Debug.Log($"Collision with barrier: {collision.collider.gameObject.name} parent: {collision.collider.gameObject.transform.parent}");
+                // Debug.Log($"Collision with barrier: {collision.collider.gameObject.name} parent: {collision.collider.gameObject.transform.parent}");
             }
             else
             {
-                Debug.Log($"Collision with {collision.collider.gameObject.layer}");
+                // Debug.Log($"Collision with {collision.collider.gameObject.layer}");
             }
         }
 

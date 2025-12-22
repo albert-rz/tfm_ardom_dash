@@ -17,6 +17,8 @@ namespace ARdomDash
         public static int POOL_BASE = LayerMask.NameToLayer("PoolBase");
         public static int WALL = LayerMask.NameToLayer("Wall");
         public static int WAYPOINT_STRAIGHT = LayerMask.NameToLayer("WaypointStraight");
+        public static int WAYPOINT_TURN_LEFT = LayerMask.NameToLayer("WaypointTurnLeft");
+        public static int WAYPOINT_TURN_RIGHT = LayerMask.NameToLayer("WaypointTurnRight");
         
     }
 } 

@@ -12,7 +12,7 @@ namespace ARdomDash
 
         // Subscriptable objects
         private SessionSettings _session;
-        // Private fields
+
         private CharacterSettings _character;
         
         // Private fields
@@ -101,6 +101,8 @@ namespace ARdomDash
         // Update is called once per frame
         void Update()
         {
+            // LookForWaypoints();
+
             // if (_character.state != CharacterState.Idle && _character.state != CharacterState.Dead)
             if (_character.state != CharacterState.Dead && _character.state != CharacterState.Falling)
             {
@@ -149,6 +151,27 @@ namespace ARdomDash
                 );
             }
         }
+
+        // private void LookForWaypoints()
+        // {
+        //     var origin = transform.position + new Vector3(0f, 0f, 0f);
+        //     var direction = transform.forward;
+        //     var distance = 1f;
+
+        //     RaycastHit hit;
+
+        //     LayerMask mask = LayerMask.GetMask("WaypointStraight");
+        //     var foo = Physics.Raycast(origin, direction, distance, mask);
+            
+        //     if (foo)
+        //     {
+        //         Debug.DrawRay(origin, direction * distance, Color.green);
+        //     }
+        //     else
+        //     {
+        //         Debug.DrawRay(origin, direction * distance, Color.red);
+        //     }
+        // }
 
         private void UpdateStateFrom(SessionState state)
         {
@@ -333,6 +356,20 @@ namespace ARdomDash
             {
                 Debug.Log($"New waypoint - layer: {other.gameObject.layer} pos: {other.transform.position}");
                 _targetPosition = other.transform.position;
+            }
+            else if (other.gameObject.layer == Layers.WAYPOINT_TURN_RIGHT)
+            {
+                // #if UNITY_EDITOR
+                // TurnRight();
+                // #endif
+                TurnRight();
+            }
+            else if (other.gameObject.layer == Layers.WAYPOINT_TURN_LEFT)
+            {
+                // #if UNITY_EDITOR
+                // TurnLeft();
+                // #endif
+                TurnLeft();
             }
             else if (other.gameObject.layer == Layers.GROUND)
             {

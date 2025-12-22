@@ -139,12 +139,19 @@ namespace ARdomDash
 
             int center = SIZE / 2;
             Append(center, center, Code.STRAIGHT);
-            NewCell();
-            NewCell();
-            NewCell();
-            NewCell();
-            NewCell();
-            NewCell();
+            // NewCell();
+            // NewCell();
+            // NewCell();
+            // NewCell();
+            // NewCell();
+            // NewCell();
+
+            Append(5, 6, Code.STRAIGHT);
+            Append(4, 6, Code.TURN_LEFT);
+            Append(4, 5, Code.TURN_LEFT);
+            Append(5, 5, Code.TURN_RIGHT);
+            Append(5, 4, Code.TURN_RIGHT);
+            Append(4, 4, Code.TURN_LEFT);
         }
 
         public Cell NewCell()

@@ -4,6 +4,10 @@ namespace ARdomDash
 {
     public class WaypointController : MonoBehaviour
     {
+        [Tooltip("Waypoint will switch to this color when detected")]
+        [SerializeField]
+        private Color _detectionColor;
+
         // Private fields
         private Renderer _renderer;
 
@@ -22,28 +26,14 @@ namespace ARdomDash
 
         public void OnTriggerEnter(Collider other)
         {
-            if (other.gameObject.layer == Layers.CHARACTER_BACK_DETECTOR)
-            {
-                _renderer.material.color = Color.red;
-            }
-            else
-            {
-                _renderer.material.color = Color.green;
-            }
-            
+            _renderer.material.color = _detectionColor;
         }
 
         public void OnTriggerExit(Collider other)
         {
-            if (other.gameObject.layer == Layers.CHARACTER_BACK_DETECTOR)
-            {
-                _renderer.material.color = Color.yellow;
-                // Destroy(transform.parent.gameObject, 0.5f);
-            }
-            else
-            {
-                _renderer.material.color = Color.white;
-            }
+
+            _renderer.material.color = Color.white;
+            Destroy(gameObject);
         }
     }
 }

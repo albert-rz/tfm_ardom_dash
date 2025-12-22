@@ -164,32 +164,6 @@ namespace ARdomDash
         {
             GameObject tailCell = _allCells.Dequeue();
             Destroy(tailCell, delay);
-            // StartCoroutine(FadeOut(tailCell, 0.5f)); 
-        }
-
-        IEnumerator FadeOut(GameObject obj, float duration)
-        {
-            float t = 0f;
-
-            Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
-
-            while (t < duration)
-            {
-                t += Time.deltaTime;
-                // float alpha = Mathf.Lerp(1f, 0f, t / duration);
-                float alpha = Mathf.SmoothStep(1f, 0f, t / duration);
-
-                foreach (var renderer in renderers)
-                {
-                    Color color = renderer.material.color;
-                    color.a = alpha;
-                    renderer.material.color = color;
-                }
-
-                yield return null;
-            }
-
-            Destroy(obj);
         }
     }
 }

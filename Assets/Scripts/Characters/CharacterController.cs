@@ -10,9 +10,8 @@ namespace ARdomDash
         // Events
         public static event Action OnCellPassed;
 
-        // Subscriptable objects
+        // Scriptable objects
         private SessionSettings _session;
-
         private CharacterSettings _character;
         
         // Private fields
@@ -33,21 +32,20 @@ namespace ARdomDash
 
         private float _speed = 0.15f;
 
+        void Awake()
+        {
+            _session = Utils.LoadSession();
+            _character = Utils.LoadCharacter();
+
+            _animator = GetComponentInChildren<Animator>();
+            if (_animator == null)
+            {
+                Debug.LogError("Animator component not found");
+            }
+        }
+
         public void OnEnable()
         {
-            // Get settings
-            _session = Resources.Load<SessionSettings>("SessionSettings");
-            if (_session == null)
-            {
-                Debug.LogError("Session settings not found!");   
-            }
-
-            _character = Resources.Load<CharacterSettings>("CharacterSettings");
-            if (_character == null)
-            {
-                Debug.LogError("Character settings not found");
-            }
-
             // Init events
             SwipeDetector.OnJump += Jump;
             SwipeDetector.OnTurnRight += TurnRight;
@@ -66,16 +64,6 @@ namespace ARdomDash
             GameManager.OnResetCharacter -= ResetCharacter;
         }
 
-        public void Awake()
-        {
-            _animator = GetComponentInChildren<Animator>();
-            if (_animator == null)
-            {
-                Debug.LogError("Animator component not found");
-            }
-        }
-
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
             _startPos = transform.position;
@@ -98,7 +86,6 @@ namespace ARdomDash
             _session.rewards = 0;
         }
 
-        // Update is called once per frame
         void Update()
         {
             // LookForWaypoints();

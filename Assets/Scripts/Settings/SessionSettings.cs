@@ -29,6 +29,8 @@ namespace ARdomDash
 
         public SessionState state;
 
+        public bool showExtras;
+
         public int meters;
         public int rewards;
 
@@ -40,6 +42,7 @@ namespace ARdomDash
             debugMode = true;
             planeActive = false;
             state = SessionState.Init;
+            showExtras = false;
             meters = 0;
             rewards = 0;
         }

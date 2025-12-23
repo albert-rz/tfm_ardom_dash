@@ -22,9 +22,8 @@ namespace ARdomDash
         [SerializeField]
         private ObjectSpawner spawner;
 
-        // Subscriptable objects
+        // Scriptable objects
         private SessionSettings _session;
-        // Private fields
         private CharacterSettings _character;
 
         // Private fields
@@ -32,23 +31,14 @@ namespace ARdomDash
         // Current plane prefab in use
         private GameObject _currentPlane;
         
-        private void OnEnable()
+        private void Awake()
         {
             // Get settings
-            _session = Resources.Load<SessionSettings>("SessionSettings");
-            if (_session == null)
-            {
-                Debug.LogError("Session settings not found!");   
-            }
-
-            _character = Resources.Load<CharacterSettings>("CharacterSettings");
-            if (_character == null)
-            {
-                Debug.LogError("Character settings not found");
-            }
+            _session = Utils.LoadSession();
+            _character = Utils.LoadCharacter();
         }
 
-        private void Start()
+        void Start()
         {
             // Check subscriptable objects
             Debug.Log($"Session found: {_session != null}");
@@ -82,7 +72,7 @@ namespace ARdomDash
             #endif            
         }
 
-        private void Update()
+        void Update()
         {
             _currentPlane = _planePrefab;
 

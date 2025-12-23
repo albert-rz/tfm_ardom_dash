@@ -6,15 +6,6 @@ namespace ARdomDash
     public class DebugModal : MonoBehaviour
     {
         // Serialized fields
-        [Header("Subscriptable Objects")]
-        [Tooltip("Reference to session settings")]
-        [SerializeField]
-        private SessionSettings _session;
-
-        [Tooltip("Reference to character settings")]
-        [SerializeField]
-        private CharacterSettings _character;
-
         [Header("References")]
         [Tooltip("Reference to FPS text")]
         [SerializeField]
@@ -36,41 +27,20 @@ namespace ARdomDash
         [SerializeField]
         private TextMeshProUGUI _groundedText;
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
+        [Tooltip("Reference to show extras text")]
+        [SerializeField]
+        private TextMeshProUGUI _showExtrasText;
+
+        // Scriptable objects
+        private SessionSettings _session;
+        private CharacterSettings _character;
+
+        void Awake()
         {
-            if (_session == null)
-            {
-                Debug.LogError("SessionSettings reference is missing in DebugModal");
-            }
-
-            if (_character == null)
-            {
-                Debug.LogError("CharacterSettings reference is missing in DebugModal");
-            }
-
-            if (_fpsText == null)
-            {
-                Debug.LogError("FPS Text reference is missing in DebugModal");
-            }
-
-            if (_sessionText == null)
-            {
-                Debug.LogError("Session Text reference is missing in DebugModal");
-            }
-
-            if (_planeActiveText == null)
-            {
-                Debug.LogError("Plane Active Text reference is missing in DebugModal");
-            }
-
-            if (_groundedText == null)
-            {
-                Debug.LogError("Grounded Text reference is missing in DebugModal");
-            }
+            _session = Utils.LoadSession();
+            _character = Utils.LoadCharacter();
         }
 
-        // Update is called once per frame
         void Update()
         {
             _fpsText.text = $"FPS: {_session.fps:F0}";
@@ -78,6 +48,7 @@ namespace ARdomDash
             _planeActiveText.text = $"Plane active: {_session.planeActive}";
             _characterStateText.text = $"Character: {_character.state}";
             _groundedText.text = $"Grounded: {_character.grounded}";
+            _showExtrasText.text = $"Show extras: {_session.showExtras}";
         }
     }
 }

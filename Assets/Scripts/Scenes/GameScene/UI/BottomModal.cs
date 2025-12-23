@@ -8,11 +8,6 @@ namespace ARdomDash
     public class BottomModal : MonoBehaviour
     {
         // Serialized fields
-        [Header("Subscriptable Objects")]
-        [Tooltip("Reference to session settings")]
-        [SerializeField]
-        private SessionSettings _session;
-
         [Header("References")]
         [SerializeField]
         [Tooltip("The object spawner component in charge of spawning new objects")]
@@ -35,11 +30,18 @@ namespace ARdomDash
         [SerializeField]
         private Button _deleteButton;
 
+        // Scriptable objects
+        private SessionSettings _session;
+
         // Other attributes
         private bool _visible;
 
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
+        void Awake()
+        {
+            _session = Utils.LoadSession();
+        }
+
         void Start()
         {
             _modal.SetActive(false);
@@ -49,7 +51,6 @@ namespace ARdomDash
             _deleteButton.onClick.AddListener(ClearAllObjects);
         }
 
-        // Update is called once per frame
         void Update()
         {
             if (_session.state != SessionState.Scanning)

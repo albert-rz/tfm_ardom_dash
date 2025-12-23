@@ -9,11 +9,6 @@ namespace ARdomDash
     public class TitleSceneManager : MonoBehaviour
     {
         // Serialized fields
-        [Header("Subscriptable Objects")]
-        [Tooltip("Reference to session settings")]
-        [SerializeField]
-        private SessionSettings _session;
-
         [Header("References")]
         [SerializeField]
         private TMP_Text _buildInfo;
@@ -24,6 +19,9 @@ namespace ARdomDash
         [SerializeField]
         private Image _effectSquare;
 
+        // Scriptable objects
+        private SessionSettings _session;
+
         // Effect related attributes
         float effectStartX = 0f;
         float effectStopX = 0f;
@@ -31,6 +29,8 @@ namespace ARdomDash
 
         private void Awake()
         {
+            _session = Utils.LoadSession();
+            
             // Some checks
             if (_effectSquare == null)
             {
@@ -47,7 +47,7 @@ namespace ARdomDash
             _effectSquare.gameObject.SetActive(false);
         }
 
-        private void Start()
+        void Start()
         {
             // Initialize title scene elements here
             Debug.Log("Title Scene Initialized");
@@ -66,7 +66,7 @@ namespace ARdomDash
             effectStartTime = Time.time;
         }
 
-        public void Update()
+        void Update()
         {
             // Update effect
 

@@ -72,11 +72,6 @@ namespace ARdomDash
         }
 
         // Serialized fields
-        [Header("Subscriptable Objects")]
-        [Tooltip("Reference to session settings")]
-        [SerializeField]
-        private SessionSettings _session;
-
         [Serializable]
         public class Step
         {
@@ -101,6 +96,10 @@ namespace ARdomDash
         [SerializeField]
         private GameObject _modal;
 
+        // Scriptable objects
+        private SessionSettings _session;
+
+        // Other
         const int k_NumberOfSurfacesTappedToCompleteGoal = 1;
 
         Queue<Goal> m_OnboardingGoals;
@@ -110,7 +109,12 @@ namespace ARdomDash
         int m_SurfacesTapped;
         int m_CurrentGoalIndex = 0;
 
-        private void Start()
+        void Awake()
+        {
+            _session = Utils.LoadSession();
+        }
+
+        void Start()
         {
             // My modifications
             // Automatically start coaching on start

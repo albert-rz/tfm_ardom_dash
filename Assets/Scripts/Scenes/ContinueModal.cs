@@ -6,8 +6,6 @@ namespace ARdomDash
 {
     public class ContinueModal : MonoBehaviour
     {
-        // Scriptable objects
-        private SessionSettings _session;
 
         // Serialized fields
         [Header("References")]
@@ -15,23 +13,19 @@ namespace ARdomDash
         [SerializeField]
         private GameObject _modal;
 
-        public void OnEnable()
+        // Scriptable objects
+        private SessionSettings _session;
+
+        void Awake()
         {
-            // Get settings
-            _session = Resources.Load<SessionSettings>("SessionSettings");
-            if (_session == null)
-            {
-                Debug.LogError("Session settings not found!");   
-            }
+            _session = Utils.LoadSession();
         }
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
             _modal.SetActive(false);
         }
 
-        // Update is called once per frame
         void Update()
         {
             _modal.SetActive(_session.state == SessionState.Continue);

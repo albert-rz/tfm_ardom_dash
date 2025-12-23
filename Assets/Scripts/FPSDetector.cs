@@ -4,24 +4,23 @@ namespace ARdomDash
 {   
     public class FPSDetector : MonoBehaviour
     {
-        // Serialized fields
-        [Header("Subscriptable Objects")]
-        [Tooltip("Reference to session settings")]
-        [SerializeField]
+        // Scriptable objects
         private SessionSettings _session;
+
+        //Other
 
         private float _timer = 0f;
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
+        void Awake()
         {
-            if (_session == null)
-            {
-                Debug.LogError("SessionSettings reference is missing in FPSDetector");
-            }
+            _session = Utils.LoadSession();
         }
 
-        // Update is called once per frame
+        void Start()
+        {
+
+        }
+
         void Update()
         {
             _session.fps = 1.0f / Time.deltaTime;

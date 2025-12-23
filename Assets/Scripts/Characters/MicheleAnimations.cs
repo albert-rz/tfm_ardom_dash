@@ -8,7 +8,6 @@ namespace ARdomDash
         // [Tooltip("Reference to parent object with character controller")]
         private ARdomDashCharacterController _character;
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
             _character = gameObject.GetComponentInParent<ARdomDashCharacterController>();
@@ -19,7 +18,6 @@ namespace ARdomDash
             }
         }
 
-        // Update is called once per frame
         void Update()
         {
 

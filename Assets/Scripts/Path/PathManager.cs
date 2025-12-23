@@ -30,32 +30,38 @@ namespace ARdomDash
         [SerializeField]
         private GameObject _yellowDiamond;
 
-        // Private attributes
+        // Scriptable objects
+        private SessionSettings _session;
+
+        // Other fields
         private Queue<GameObject> _allCells = new Queue<GameObject>();
         private PathGenerator _pathGen;
         private RewardJukebox _rewardJukebox;
 
-        public void OnEnable()
+        void OnEnable()
         {
             // Init events
             ARdomDashCharacterController.OnCellPassed += AddAndPop;
             GameManager.OnResetPath += ResetPath;
         }
 
-        public void OnDisable()
+        void OnDisable()
         {
             ARdomDashCharacterController.OnCellPassed -= AddAndPop;
             GameManager.OnResetPath -= ResetPath;
         }
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
+        void Awake()
+        {
+            _session = Utils.LoadSession();
+        }
+
         void Start()
         {
             Debug.Log("A new plane was created");
             InitPath();
         }
 
-        // Update is called once per frame
         void Update()
         {
         }
@@ -143,6 +149,15 @@ namespace ARdomDash
                 pointsObj.transform.localPosition = new Vector3(0f, 0f, 0f);
                 pointsObj.transform.localRotation = Quaternion.identity;
                 pointsObj.transform.localScale = new Vector3(0.12f, 0.12f, 0.12f);
+            }
+
+            // Show/hide waypoints
+            if (_session.showExtras)
+            {
+                foreach (var obj in gameObject.GetComponentsInChildren<WaypointController>())
+                {
+                    obj.GetComponentInChildren<Renderer>().enabled = true;
+                }
             }
 
             _allCells.Enqueue(cellObj);

@@ -23,7 +23,7 @@ namespace ARdomDash
         public static event Action OnTurnLeft;
         public static event Action OnRoll;
 
-        // Subscriptable objects
+        // Scriptable objects
         private SessionSettings _session;
 
         // Other attributes
@@ -54,17 +54,16 @@ namespace ARdomDash
             Touch.onFingerUp -= HandleFingerUp;
         }
 
-        private void Start()
+        void Awake()
         {
-            // Get settings
-            _session = Resources.Load<SessionSettings>("SessionSettings");
-            if (_session == null)
-            {
-                Debug.LogError("Session settings not found!");   
-            }
+            _session = Utils.LoadSession();
         }
 
-        public void Update()
+        void Start()
+        {
+        }
+
+        void Update()
         {
             if (_session.state != SessionState.Playing)
             {

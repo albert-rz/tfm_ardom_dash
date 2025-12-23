@@ -7,22 +7,24 @@ namespace ARdomDash
     public class CountdownManager : MonoBehaviour
     {
         // Serialized fields
-        [Header("Subscriptable Objects")]
-        [Tooltip("Reference to session settings")]
-        [SerializeField]
-        private SessionSettings _session;
-
         [Header("References")]
         [Tooltip("Reference to menu")]
         [SerializeField]
         private GameObject _modal;
+
+        // Scriptable objects
+        private SessionSettings _session;
         
         // Other attributes
         private bool _visible;
 
         private TextMeshProUGUI _text;
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
+        void Awake()
+        {
+            _session = Utils.LoadSession();
+        }
+
         void Start()
         {
             // Init attributes
@@ -38,7 +40,6 @@ namespace ARdomDash
             _text.text = "";
         }
 
-        // Update is called once per frame
         void Update()
         {
             if (_session.state != SessionState.Countdown)

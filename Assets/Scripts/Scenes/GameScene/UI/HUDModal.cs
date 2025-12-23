@@ -6,11 +6,6 @@ namespace ARdomDash
     public class HUDModal : MonoBehaviour
     {
         // Serialized fields
-        [Header("Subscriptable Objects")]
-        [Tooltip("Reference to session settings")]
-        [SerializeField]
-        private SessionSettings _session;
-
         [Header("References")]
         [Tooltip("Reference to modal")]
         [SerializeField]
@@ -24,13 +19,16 @@ namespace ARdomDash
         [SerializeField]
         private TextMeshProUGUI _rewardsText;
 
-        private void Start()
-        {
-            if (_session == null)
-            {
-                Debug.LogError("SessionSettings reference is missing in HUDModal");
-            }
+        // Scriptable objects
+        private SessionSettings _session;
 
+        void Awake()
+        {
+            _session = Utils.LoadSession();
+        }
+
+        void Start()
+        {
             if (_modal == null)
             {
                 Debug.LogError("Modal reference is missing in HUDModal");
@@ -46,7 +44,7 @@ namespace ARdomDash
                 Debug.LogError("Rewards Text reference is missing in HUDModal");
             }
         }
-        private void Update()
+        void Update()
         {
             if ((_session.state != SessionState.Playing) && (_session.state != SessionState.Countdown))
             {

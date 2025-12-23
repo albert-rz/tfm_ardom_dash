@@ -4,21 +4,28 @@ namespace ARdomDash
 {
     public static class Constants
     {
-        public const string BUILD_ID = "202512201624";
+        public const string BUILD_ID = "202512251800";
     }
 
     public static class Layers
     {
         public static int BARRIER = LayerMask.NameToLayer("Barrier");
-        public static int CHARACTER = LayerMask.NameToLayer("Character");
+        public static int PLAYER = LayerMask.NameToLayer("Player");
         public static int DIAMOND = LayerMask.NameToLayer("Diamond");
         public static int GROUND = LayerMask.NameToLayer("Ground");
         public static int CHARACTER_BACK_DETECTOR = LayerMask.NameToLayer("CharacterBackDetector");
         public static int POOL_BASE = LayerMask.NameToLayer("PoolBase");
         public static int WALL = LayerMask.NameToLayer("Wall");
-        public static int WAYPOINT_STRAIGHT = LayerMask.NameToLayer("WaypointStraight");
-        public static int WAYPOINT_TURN_LEFT = LayerMask.NameToLayer("WaypointTurnLeft");
-        public static int WAYPOINT_TURN_RIGHT = LayerMask.NameToLayer("WaypointTurnRight");
-        
+        public static int WAYPOINT = LayerMask.NameToLayer("Waypoint");
+    }
+
+    public static class Tags
+    {
+        public const string DIAMOND_GREEN = "DiamondGreen";
+        public const string DIAMOND_YELLOW = "DiamondYellow";
+        public const string PLAYER = "Player";
+        public const string WAYPOINT_STRAIGHT = "WaypointStraight";
+        public const string WAYPOINT_TURN_LEFT = "WaypointTurnLeft";
+        public const string WAYPOINT_TURN_RIGHT = "WaypointTurnRight";
     }
 } 

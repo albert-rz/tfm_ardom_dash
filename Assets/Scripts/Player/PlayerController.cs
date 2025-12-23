@@ -5,7 +5,7 @@ using UnityEngine.TextCore.Text;
 
 namespace ARdomDash
 {
-    public class ARdomDashCharacterController : MonoBehaviour
+    public class PlayerController : MonoBehaviour
     {
         // Events
         public static event Action OnCellPassed;
@@ -32,17 +32,9 @@ namespace ARdomDash
 
         private float _speed = 0.15f;
 
-        void Awake()
-        {
-            _session = Utils.LoadSession();
-            _character = Utils.LoadCharacter();
-
-            _animator = GetComponentInChildren<Animator>();
-            if (_animator == null)
-            {
-                Debug.LogError("Animator component not found");
-            }
-        }
+        // Properties
+        public bool Jumping => _character.state == CharacterState.Jumping;
+        public bool Running => _character.state == CharacterState.Running;
 
         public void OnEnable()
         {
@@ -64,6 +56,18 @@ namespace ARdomDash
             GameManager.OnResetCharacter -= ResetCharacter;
         }
 
+        void Awake()
+        {
+            _session = Utils.LoadSession();
+            _character = Utils.LoadCharacter();
+
+            _animator = GetComponentInChildren<Animator>();
+            if (_animator == null)
+            {
+                Debug.LogError("Animator component not found");
+            }
+        }
+
         void Start()
         {
             _startPos = transform.position;
@@ -72,7 +76,32 @@ namespace ARdomDash
             _session.meters = 0;
             _session.rewards = 0;
 
-            ClearAllTriggers();
+            // Clear all triggers
+            foreach (AnimatorControllerParameter param in _animator.parameters)
+            {
+                if (param.type == AnimatorControllerParameterType.Trigger)
+                {
+                    _animator.ResetTrigger(param.name);
+                }
+            }
+
+            // Init waypoint detectors
+            transform.Find("StraightWaypointDetector")
+                .gameObject
+                .GetComponent<WaypointDetector>()
+                .Init(Tags.WAYPOINT_STRAIGHT, MoveTo, Color.green);
+
+            transform.Find("RightWaypointDetector")
+                .gameObject.GetComponent<WaypointDetector>()
+                .Init(Tags.WAYPOINT_TURN_RIGHT, TurnRight, Color.blue);
+
+            transform.Find("LeftWaypointDetector")
+                .gameObject.GetComponent<WaypointDetector>()
+                .Init(Tags.WAYPOINT_TURN_LEFT, TurnLeft, Color.red);
+
+            transform.Find("DiamondDetector")
+                .gameObject.GetComponent<ObjectDetector>()
+                .Init(Tags.DIAMOND_GREEN, Jump);
         }
 
         private void ResetCharacter()
@@ -88,8 +117,6 @@ namespace ARdomDash
 
         void Update()
         {
-            // LookForWaypoints();
-
             // if (_character.state != CharacterState.Idle && _character.state != CharacterState.Dead)
             if (_character.state != CharacterState.Dead && _character.state != CharacterState.Falling)
             {
@@ -138,27 +165,6 @@ namespace ARdomDash
                 );
             }
         }
-
-        // private void LookForWaypoints()
-        // {
-        //     var origin = transform.position + new Vector3(0f, 0f, 0f);
-        //     var direction = transform.forward;
-        //     var distance = 1f;
-
-        //     RaycastHit hit;
-
-        //     LayerMask mask = LayerMask.GetMask("WaypointStraight");
-        //     var foo = Physics.Raycast(origin, direction, distance, mask);
-            
-        //     if (foo)
-        //     {
-        //         Debug.DrawRay(origin, direction * distance, Color.green);
-        //     }
-        //     else
-        //     {
-        //         Debug.DrawRay(origin, direction * distance, Color.red);
-        //     }
-        // }
 
         private void UpdateStateFrom(SessionState state)
         {
@@ -233,7 +239,7 @@ namespace ARdomDash
 
         private void UpdateGrounded()
         {
-            var origin = transform.position + new Vector3(0f, 0.05f, 0f);
+            var origin = transform.position + new Vector3(0f, 0.05f, 0.005f);
             var direction = Vector3.down;
             var distance = 0.1f;
 
@@ -252,7 +258,7 @@ namespace ARdomDash
 
         public void Jump()
         {
-            if (_character.state != CharacterState.Running)
+            if (!Running)
             {
                 Debug.Log($"Skip jump because character is not running - state: {_character.state}");
                 return;
@@ -284,6 +290,11 @@ namespace ARdomDash
         {
             Debug.Log("Roll ended");
             _character.state = CharacterState.Running;
+        }
+
+        public void MoveTo(Vector3 targetPosition)
+        {
+            _targetPosition = targetPosition;
         }
 
         public void TurnRight()
@@ -326,54 +337,15 @@ namespace ARdomDash
             _isRotating = true;
         }
 
-        private void ClearAllTriggers()
-        {
-            foreach (AnimatorControllerParameter param in _animator.parameters)
-            {
-                if (param.type == AnimatorControllerParameterType.Trigger)
-                {
-                    _animator.ResetTrigger(param.name);
-                }
-            }
-        }
-
         void OnTriggerEnter(Collider other)
         {
-            if (other.gameObject.layer == Layers.WAYPOINT_STRAIGHT)
+            if (other.gameObject.layer == Layers.DIAMOND)
             {
-                Debug.Log($"New waypoint - layer: {other.gameObject.layer} pos: {other.transform.position}");
-                _targetPosition = other.transform.position;
-            }
-            else if (other.gameObject.layer == Layers.WAYPOINT_TURN_RIGHT)
-            {
-                // #if UNITY_EDITOR
-                // TurnRight();
-                // #endif
-                TurnRight();
-            }
-            else if (other.gameObject.layer == Layers.WAYPOINT_TURN_LEFT)
-            {
-                // #if UNITY_EDITOR
-                // TurnLeft();
-                // #endif
-                TurnLeft();
+                // HandleReward(other.gameObject);
             }
             else if (other.gameObject.layer == Layers.GROUND)
             {
                 Debug.Log($"Character is in new cell: {other.gameObject.transform.position}");
-            }
-            else if (other.gameObject.layer == Layers.POOL_BASE)
-            {
-                // Nothing
-            }
-            else if (other.gameObject.layer == Layers.DIAMOND)
-            {
-                Debug.Log("New reward");
-                _session.rewards += 1;
-            }
-            else
-            {
-                Debug.Log($"Trigger collision with {other.gameObject.layer}");
             }
         }
 
@@ -391,7 +363,15 @@ namespace ARdomDash
 
         void OnCollisionEnter(Collision collision)
         {
-            if (collision.collider.gameObject.layer == Layers.WALL)
+            if (collision.collider.gameObject.layer == Layers.BARRIER)
+            {
+                // Debug.Log($"Collision with barrier: {collision.collider.gameObject.name} parent: {collision.collider.gameObject.transform.parent}");
+            }
+            else if (collision.collider.gameObject.layer == Layers.DIAMOND)
+            {
+                HandleReward(collision.collider.gameObject);
+            }
+            else if (collision.collider.gameObject.layer == Layers.WALL)
             {
                 // Debug.Log("Character hit wall");
             }
@@ -405,10 +385,6 @@ namespace ARdomDash
                 // Debug.Log("Character is at the bottom of the pool");
                 _character.state = CharacterState.Dead;
             }
-            else if (collision.collider.gameObject.layer == Layers.BARRIER)
-            {
-                // Debug.Log($"Collision with barrier: {collision.collider.gameObject.name} parent: {collision.collider.gameObject.transform.parent}");
-            }
             else
             {
                 // Debug.Log($"Collision with {collision.collider.gameObject.layer}");
@@ -418,6 +394,27 @@ namespace ARdomDash
         public void OnDrown()
         {
             _character.state = CharacterState.Dead;
+        }
+
+        public void HandleReward(GameObject reward)
+        {
+            if (reward.CompareTag(Tags.DIAMOND_YELLOW))
+            {
+                _session.rewards += 1;
+                reward.GetComponent<RewardController>().Collect();
+            }
+            else if (reward.CompareTag(Tags.DIAMOND_GREEN))
+            {
+                if (Jumping)
+                {
+                    _session.rewards += 5;  
+                    reward.GetComponent<RewardController>().Collect();   
+                }           
+            }
+            else
+            {
+                Debug.LogError($"Unknown reward tag: {reward.tag}");
+            }
         }
     }
 }

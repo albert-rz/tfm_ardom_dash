@@ -59,7 +59,7 @@ namespace ARdomDash
                 StartCoroutine(ChangeText("3", after: 0f));
                 StartCoroutine(ChangeText("2", after: 1f));
                 StartCoroutine(ChangeText("1", after: 2f));
-                StartCoroutine(ChangeText("Go!", after: 3f));
+                StartCoroutine(ChangeText("Go", after: 3f));
                 Invoke("StartPlaying", 4f);
             }
         }

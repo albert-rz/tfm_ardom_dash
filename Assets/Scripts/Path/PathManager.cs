@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.XR.CoreUtils;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ARdomDash
 {
@@ -30,6 +31,10 @@ namespace ARdomDash
         [SerializeField]
         private GameObject _yellowDiamond;
 
+        [Tooltip("Green diamond prefab")]
+        [SerializeField]
+        private GameObject _greenDiamond;
+
         // Scriptable objects
         private SessionSettings _session;
 
@@ -41,13 +46,13 @@ namespace ARdomDash
         void OnEnable()
         {
             // Init events
-            ARdomDashCharacterController.OnCellPassed += AddAndPop;
+            PlayerController.OnCellPassed += AddAndPop;
             GameManager.OnResetPath += ResetPath;
         }
 
         void OnDisable()
         {
-            ARdomDashCharacterController.OnCellPassed -= AddAndPop;
+            PlayerController.OnCellPassed -= AddAndPop;
             GameManager.OnResetPath -= ResetPath;
         }
 
@@ -123,6 +128,18 @@ namespace ARdomDash
             cellObj.transform.localRotation = Quaternion.identity;
             cellObj.transform.localScale = new Vector3(1f, 1f, 1f);
 
+            // Show/hide waypoints
+            if (_session.showExtras)
+            {
+                foreach (Transform child in cellObj.transform)
+                {
+                    if (child.gameObject.layer == Layers.WAYPOINT)
+                    {
+                        child.gameObject.GetComponent<Renderer>().enabled = true;
+                    }
+                }
+            }
+
             switch (cell.Direction)
             {
                 case Direction.NORTH:
@@ -142,22 +159,46 @@ namespace ARdomDash
             }
 
             // Add reward
-            if (reward == GameReward.POINTS)
+            switch (reward)
             {
-                GameObject pointsObj  = Instantiate(_yellowDiamond, cellObj.GetNamedChild("RefpointOne").transform);
-                
-                pointsObj.transform.localPosition = new Vector3(0f, 0f, 0f);
-                pointsObj.transform.localRotation = Quaternion.identity;
-                pointsObj.transform.localScale = new Vector3(0.12f, 0.12f, 0.12f);
-            }
+                case GameReward.NONE:
+                    break;
 
-            // Show/hide waypoints
-            if (_session.showExtras)
-            {
-                foreach (var obj in gameObject.GetComponentsInChildren<WaypointController>())
-                {
-                    obj.GetComponentInChildren<Renderer>().enabled = true;
-                }
+                case GameReward.SINGLE_POINT_DOWN:
+                    try
+                    {
+                        GameObject downObj  = Instantiate(_yellowDiamond, cellObj.GetNamedChild("RefpointOne").transform);
+                        
+                        downObj.transform.localPosition = new Vector3(0f, 0f, 0f);
+                        downObj.transform.localRotation = Quaternion.identity;
+                        downObj.transform.localScale = new Vector3(0.15f, 0.15f, 0.15f);
+                    }
+                    catch
+                    {
+                        Debug.Log($"Reward {reward} not added (safe)");
+                    }
+
+                    break;
+
+                case GameReward.SINGLE_POINT_UP:
+                    try
+                    {
+                        GameObject upObj  = Instantiate(_greenDiamond, cellObj.GetNamedChild("RefpointTwo").transform);
+                        
+                        upObj.transform.localPosition = new Vector3(0f, 0f, 0f);
+                        upObj.transform.localRotation = Quaternion.identity;
+                        upObj.transform.localScale = new Vector3(0.15f, 0.15f, 0.15f);
+                    }
+                    catch
+                    {
+                        Debug.Log($"Reward {reward} not added (safe)");
+                    }
+                    break;
+
+                default:
+                    Debug.LogError($"Unexpected reward type: {reward}");
+                    break;
+
             }
 
             _allCells.Enqueue(cellObj);
@@ -180,5 +221,7 @@ namespace ARdomDash
             GameObject tailCell = _allCells.Dequeue();
             Destroy(tailCell, delay);
         }
+
+
     }
 }

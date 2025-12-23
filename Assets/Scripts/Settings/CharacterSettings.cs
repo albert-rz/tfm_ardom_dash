@@ -20,7 +20,7 @@ namespace ARdomDash
         public CharacterState state;
         public bool grounded;
 
-        public void Awake()
+        void Awake()
         {
             state = CharacterState.Idle;
             grounded = false;

@@ -6,11 +6,11 @@ namespace ARdomDash
     {
         // [SerializeField]
         // [Tooltip("Reference to parent object with character controller")]
-        private ARdomDashCharacterController _character;
+        private PlayerController _character;
 
         void Start()
         {
-            _character = gameObject.GetComponentInParent<ARdomDashCharacterController>();
+            _character = gameObject.GetComponentInParent<PlayerController>();
 
             if (_character == null)
             {

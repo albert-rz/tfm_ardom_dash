@@ -34,7 +34,7 @@ namespace ARdomDash
         public int meters;
         public int rewards;
 
-        private void OnEnable()
+        void Awake()
         {
             fps = 60f;
             musicEnabled = true;

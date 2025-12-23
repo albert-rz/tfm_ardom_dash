@@ -9,13 +9,15 @@ namespace ARdomDash
     public enum GameReward
     {
         NONE,
-        POINTS,
+        SINGLE_POINT_DOWN,
+        SINGLE_POINT_UP
     }
 
     public enum RewardMode
     {
         NONE,
         SIMPLE,
+        SHORT,
     }
 
 
@@ -34,21 +36,20 @@ namespace ARdomDash
             _random = new Random();
             _pastRewards = new Queue<int>();
 
-            _counter = _random.Next(5);
+            _counter = _random.Next(5, 10);
             _mode = RewardMode.NONE;
         }
 
         public GameReward Next()
-        {       
-            UpdateRewardMode();
+        {
+            // return GameReward.SINGLE_POINT_UP;
             
-            GameReward reward = _mode switch
+            if (_counter <= 0)
             {
-                RewardMode.NONE => GameReward.NONE,
-                RewardMode.SIMPLE => GameReward.POINTS,
-                _ => GameReward.NONE,
-            };
-
+                UpdateRewardMode();
+            }
+            
+            GameReward reward = GameReward.NONE;
             switch (_mode)
             {
                 case RewardMode.NONE:
@@ -57,8 +58,13 @@ namespace ARdomDash
                     break;
                 
                 case RewardMode.SIMPLE:
-                    reward = GameReward.POINTS;
+                    reward = GameReward.SINGLE_POINT_DOWN;
                     _pastRewards.Enqueue(1);
+                    break;
+
+                case RewardMode.SHORT:
+                    reward = GameReward.SINGLE_POINT_UP;
+                    _pastRewards.Enqueue(3);
                     break;
 
                 default:
@@ -71,43 +77,55 @@ namespace ARdomDash
                 _pastRewards.Dequeue();
             }
 
-            var msg = "";
+            var msg = "RewardJukebox - (";
             foreach (var x in _pastRewards)
             {
                 msg += $"{x} ";
             }
+            msg += $") {_mode} {reward} {_counter}";
+
             Debug.Log(msg);
 
+            _counter -= 1;
             return reward;
         }
 
         private void UpdateRewardMode()
         {
-            if (_pastRewards.Count == 0)
+            if (_counter > 0)
             {
-                _mode = RewardMode.NONE;
+                Debug.LogError("This function should only be called when _counter is zero");
                 return;
             }
 
-            // float avg = (float)_pastRewards.Average();
-
-            // if (avg >= 5)
-            // {
-            //     _mode = RewardMode.NONE;
-            //     return;
-            // }
-
-            _counter -= 1;
-            if (_counter <= 0)
+            // If we have alreade give many rewards then don't give rewards
+            float avg = (float)_pastRewards.Sum();
+            Debug.Log($"RewardJukebox: {avg}");
+            if (avg >= 5)
             {
+                _mode = RewardMode.NONE;
                 _counter = _random.Next(5, 10);
+                return;
+            }
 
-                _mode = _random.Next(2) switch
-                {
-                    0 => RewardMode.NONE,
-                    1 => RewardMode.SIMPLE,
-                    _ => RewardMode.NONE
-                };
+            switch (_random.Next(3))
+            {
+                case 1:
+                    _mode = RewardMode.SIMPLE;
+                    _counter = _random.Next(8, 16);
+                    break;
+
+                case 2:
+                    _mode = RewardMode.SHORT;
+                    _counter = _random.Next(1, 3);
+                    break;
+
+                case 0:
+                default:
+                    _mode = RewardMode.NONE;
+                    _counter = 2;
+                    break;
+
             }
         }
     }

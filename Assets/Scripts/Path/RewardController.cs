@@ -15,12 +15,9 @@ namespace ARdomDash
             transform.Rotate(_rotSpeed * Time.deltaTime);
         }
 
-        void OnTriggerEnter(Collider other)
+        public void Collect()
         {
-            if (other.gameObject.layer == Layers.CHARACTER)
-            {
-                Destroy(gameObject);
-            }
+            Destroy(gameObject);
         }
     }   
 }

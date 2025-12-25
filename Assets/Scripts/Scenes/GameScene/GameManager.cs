@@ -24,7 +24,7 @@ namespace ARdomDash
 
         // Scriptable objects
         private SessionSettings _session;
-        private CharacterSettings _character;
+        private PlayerSettings _player;
 
         // Private fields
 
@@ -35,7 +35,7 @@ namespace ARdomDash
         {
             // Get settings
             _session = Utils.LoadSession();
-            _character = Utils.LoadCharacter();
+            _player = Utils.LoadPlayerSettings();
         }
 
         void Start()
@@ -94,7 +94,7 @@ namespace ARdomDash
                     break;
 
                 case SessionState.Playing:
-                    if (_character.state == CharacterState.Dead)
+                    if (_player.state == PlayerState.Dead)
                     {
                         _session.state = SessionState.Continue;
                     }
@@ -117,7 +117,7 @@ namespace ARdomDash
         public void OnApplicationQuit()
         {
             _session.state = SessionState.Init;
-            _character.state = CharacterState.Idle;
+            _player.state = PlayerState.Idle;
         }
 
         public void HandleScan()

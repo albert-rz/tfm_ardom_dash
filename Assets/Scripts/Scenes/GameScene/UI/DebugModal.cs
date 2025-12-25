@@ -19,9 +19,9 @@ namespace ARdomDash
         [SerializeField]
         private TextMeshProUGUI _planeActiveText;
 
-        [Tooltip("Reference to character state text")]
+        [Tooltip("Reference to player state text")]
         [SerializeField]
-        private TextMeshProUGUI _characterStateText;
+        private TextMeshProUGUI _playerStateText;
 
         [Tooltip("Referene to grounded text")]
         [SerializeField]
@@ -33,12 +33,12 @@ namespace ARdomDash
 
         // Scriptable objects
         private SessionSettings _session;
-        private CharacterSettings _character;
+        private PlayerSettings _player;
 
         void Awake()
         {
             _session = Utils.LoadSession();
-            _character = Utils.LoadCharacter();
+            _player = Utils.LoadPlayerSettings();
         }
 
         void Update()
@@ -46,8 +46,8 @@ namespace ARdomDash
             _fpsText.text = $"FPS: {_session.fps:F0}";
             _sessionText.text = $"Session: {_session.state}";
             _planeActiveText.text = $"Plane active: {_session.planeActive}";
-            _characterStateText.text = $"Character: {_character.state}";
-            _groundedText.text = $"Grounded: {_character.grounded}";
+            _playerStateText.text = $"Player: {_player.state}";
+            _groundedText.text = $"Grounded: {_player.grounded}";
             _showExtrasText.text = $"Show extras: {_session.showExtras}";
         }
     }

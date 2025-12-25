@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ARdomDash
 {
-    public enum CharacterState
+    public enum PlayerState
     {
         Unknown,
         Idle,
@@ -14,15 +14,15 @@ namespace ARdomDash
         Dead,
     }
 
-    [CreateAssetMenu(fileName = "CharacterSettings", menuName = "Scriptable Objects/CharacterSettings")]
-    public class CharacterSettings : ScriptableObject
+    [CreateAssetMenu(fileName = "PlayerSettings", menuName = "Scriptable Objects/PlayerSettings")]
+    public class PlayerSettings : ScriptableObject
     {
-        public CharacterState state;
+        public PlayerState state;
         public bool grounded;
 
         void Awake()
         {
-            state = CharacterState.Idle;
+            state = PlayerState.Idle;
             grounded = false;
         }
     }

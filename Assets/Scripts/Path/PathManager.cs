@@ -27,6 +27,14 @@ namespace ARdomDash
         [SerializeField]
         private GameObject _turnLeftCellPrefab;
 
+        [Tooltip("Hole cell prefab")]
+        [SerializeField]
+        private GameObject _holeCellPrefab;
+
+        [Tooltip("Bomb prefab")]
+        [SerializeField]
+        private GameObject _bombPrefab;
+
         [Tooltip("Yellow diamond prefab")]
         [SerializeField]
         private GameObject _yellowDiamond;
@@ -42,6 +50,7 @@ namespace ARdomDash
         private Queue<GameObject> _allCells = new Queue<GameObject>();
         private PathGenerator _pathGen;
         private RewardJukebox _rewardJukebox;
+        private ObstacleJukebox _obstacleJukebox;
 
         void OnEnable()
         {
@@ -62,13 +71,12 @@ namespace ARdomDash
         }
 
         void Start()
-        {
+        {   // Init jukebox
+            _rewardJukebox = new RewardJukebox();
+            _obstacleJukebox = new ObstacleJukebox();
+
             Debug.Log("A new plane was created");
             InitPath();
-        }
-
-        void Update()
-        {
         }
 
         public void InitPath()
@@ -78,15 +86,12 @@ namespace ARdomDash
             _pathGen.Start();
             _pathGen.Show(true);
 
-            // Init reward jukebox
-            _rewardJukebox = new RewardJukebox();
-
             // Add initial cells
             float delay = 0f;
             foreach (Cell cell in _pathGen.VisibleCells)
             {
                 // AddCell(cell);
-                StartCoroutine(DelayedAddCell(delay, cell, _rewardJukebox.Next()));
+                StartCoroutine(DelayedAddCell(delay, cell));
                 delay += 0.1f;
             }
         }
@@ -100,15 +105,31 @@ namespace ARdomDash
 
             InitPath();
         }
-        public void AddCell(Cell cell, GameReward reward)
+        public void AddCell(Cell cell, GameReward reward = GameReward.NONE, GameObstacle obstacle = GameObstacle.NONE)
         {
             // Create cell game object
             GameObject cellObj;
 
+            string rewardPos = "RefpointOne";
+            string obstaclePos = "RefpointThree";
+
+            if (obstacle == GameObstacle.BOMB)
+            {
+                rewardPos = "RefpointTwo";
+            }
+
+            if (reward == GameReward.SINGLE_POINT_UP)
+            {
+                rewardPos = "RefpointTwo";
+            }
+
             switch(cell.Code)
             {
                 case Code.STRAIGHT:
-                    cellObj = Instantiate(_straightCellPrefab, _path.transform);
+                    cellObj = Instantiate(
+                        obstacle == GameObstacle.HOLE ? _holeCellPrefab : _straightCellPrefab,
+                        _path.transform
+                    );
                     break;
                 case Code.TURN_LEFT:
                     cellObj = Instantiate(_turnLeftCellPrefab, _path.transform);
@@ -140,6 +161,7 @@ namespace ARdomDash
                 }
             }
 
+            // Rotate cell according to direction
             switch (cell.Direction)
             {
                 case Direction.NORTH:
@@ -167,7 +189,7 @@ namespace ARdomDash
                 case GameReward.SINGLE_POINT_DOWN:
                     try
                     {
-                        GameObject downObj  = Instantiate(_yellowDiamond, cellObj.GetNamedChild("RefpointOne").transform);
+                        GameObject downObj  = Instantiate(_yellowDiamond, cellObj.GetNamedChild(rewardPos).transform);
                         
                         downObj.transform.localPosition = new Vector3(0f, 0f, 0f);
                         downObj.transform.localRotation = Quaternion.identity;
@@ -183,7 +205,7 @@ namespace ARdomDash
                 case GameReward.SINGLE_POINT_UP:
                     try
                     {
-                        GameObject upObj  = Instantiate(_greenDiamond, cellObj.GetNamedChild("RefpointTwo").transform);
+                        GameObject upObj  = Instantiate(_greenDiamond, cellObj.GetNamedChild(rewardPos).transform);
                         
                         upObj.transform.localPosition = new Vector3(0f, 0f, 0f);
                         upObj.transform.localRotation = Quaternion.identity;
@@ -198,21 +220,50 @@ namespace ARdomDash
                 default:
                     Debug.LogError($"Unexpected reward type: {reward}");
                     break;
+            }
 
+            // Add obstacle
+            switch (obstacle)
+            {
+                case GameObstacle.NONE:
+                    break;
+
+                case GameObstacle.HOLE:
+                    // Hole is already represented by cell type
+                    break;
+
+                case GameObstacle.BOMB:
+                    try
+                    {
+                        GameObject upObj  = Instantiate(_bombPrefab, cellObj.GetNamedChild(obstaclePos).transform);
+                        
+                        upObj.transform.localPosition = new Vector3(0f, 0f, 0f);
+                        upObj.transform.localRotation = Quaternion.identity;
+                        upObj.transform.localScale = new Vector3(0.2f, 0.2f, 0.2f);
+                    }
+                    catch
+                    {
+                        Debug.Log($"Reward {reward} not added (safe)");
+                    }
+                    break;
+
+                default:
+                    Debug.LogError($"Unexpected obstacle type: {obstacle}");
+                    break;
             }
 
             _allCells.Enqueue(cellObj);
         }
 
-        private IEnumerator DelayedAddCell(float delay, Cell cell, GameReward reward)
+        private IEnumerator DelayedAddCell(float delay, Cell cell)
         {
             yield return new WaitForSeconds(delay);
-            AddCell(cell, reward);
+            AddCell(cell);
         }
 
         public void AddAndPop()
         {
-            AddCell(_pathGen.NewCell(), _rewardJukebox.Next());
+            AddCell(_pathGen.NewCell(),_rewardJukebox.Next(), _obstacleJukebox.Next());
             PopTailCell();
         }
 

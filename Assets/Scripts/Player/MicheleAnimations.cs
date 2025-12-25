@@ -6,39 +6,34 @@ namespace ARdomDash
     {
         // [SerializeField]
         // [Tooltip("Reference to parent object with character controller")]
-        private PlayerController _character;
+        private PlayerController _controller;
 
         void Start()
         {
-            _character = gameObject.GetComponentInParent<PlayerController>();
+            _controller = gameObject.GetComponentInParent<PlayerController>();
 
-            if (_character == null)
+            if (_controller == null)
             {
                 Debug.LogError("Animator was not passed the reference to the controller it belongs to");
             }
         }
 
-        void Update()
-        {
-
-        }
-
         public void OnJumpEnded()
         {
             Debug.Log("Jump animation ended!");
-            _character.OnJumpEnded();
+            _controller.OnJumpEnded();
         }
 
         public void OnRollEnded()
         {
             Debug.Log("Roll animation ended!");
-            _character.OnRollEnded();
+            _controller.OnRollEnded();
         }
 
         public void OnDrown()
         {
             Debug.Log("Drown animation ended");
-            _character.OnDrown();
+            _controller.OnDrown();
         }
     }
 }

@@ -9,9 +9,9 @@ namespace ARdomDash
             return LoadConfig<SessionSettings>("SessionSettings");
         }
 
-        public static CharacterSettings LoadCharacter()
+        public static PlayerSettings LoadPlayerSettings()
         {
-            return LoadConfig<CharacterSettings>("CharacterSettings");
+            return LoadConfig<PlayerSettings>("PlayerSettings");
         }
 
         public static T LoadConfig<T>(string path) where T : ScriptableObject

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
 using UnityEngine;
 using Random = System.Random; // fix ambiguity with UnityEngine.Random
 
@@ -41,9 +40,7 @@ namespace ARdomDash
         }
 
         public GameReward Next()
-        {
-            // return GameReward.SINGLE_POINT_UP;
-            
+        {            
             if (_counter <= 0)
             {
                 UpdateRewardMode();

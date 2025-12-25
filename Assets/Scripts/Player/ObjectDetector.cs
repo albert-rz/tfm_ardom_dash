@@ -27,19 +27,12 @@ namespace ARdomDash
         {
             if (other.CompareTag(_detectionTag))
             {
+                Debug.Log($"New detection: {_detectionTag} by: {gameObject.name}");
+
                 // The following code is safe enough since only one of the actions will be set
                 _paramAction?.Invoke(other.gameObject.transform.position);
                 _action?.Invoke();
             }
         }
-
-        // void OnTriggerExit(Collider other)
-        // {
-        //     if (other.CompareTag(_detectionTag))
-        //     {
-        //         // Delete waypoint
-        //         Destroy(other.gameObject);
-        //     }
-        // }
     }
 }

@@ -12,10 +12,10 @@ namespace ARdomDash
 
         // Scriptable objects
         private SessionSettings _session;
-        private CharacterSettings _character;
+        private PlayerSettings _player;
         
         // Private fields
-        private CharacterState _prevState = CharacterState.Idle;
+        private PlayerState _prevState = PlayerState.Idle;
         private SessionState _prevSessionState = SessionState.Init;
 
         private Animator _animator;
@@ -33,8 +33,9 @@ namespace ARdomDash
         private float _speed = 0.15f;
 
         // Properties
-        public bool Jumping => _character.state == CharacterState.Jumping;
-        public bool Running => _character.state == CharacterState.Running;
+        public bool Jumping => _player.state == PlayerState.Jumping;
+        public bool Running => _player.state == PlayerState.Running;
+        public bool Grounded => _player.grounded;
 
         public void OnEnable()
         {
@@ -59,7 +60,7 @@ namespace ARdomDash
         void Awake()
         {
             _session = Utils.LoadSession();
-            _character = Utils.LoadCharacter();
+            _player = Utils.LoadPlayerSettings();
 
             _animator = GetComponentInChildren<Animator>();
             if (_animator == null)
@@ -102,6 +103,10 @@ namespace ARdomDash
             transform.Find("DiamondDetector")
                 .gameObject.GetComponent<ObjectDetector>()
                 .Init(Tags.DIAMOND_GREEN, Jump);
+
+            transform.Find("HoleDetector")
+                .gameObject.GetComponent<ObjectDetector>()
+                .Init(Tags.HOLE, Jump);
         }
 
         private void ResetCharacter()
@@ -117,8 +122,7 @@ namespace ARdomDash
 
         void Update()
         {
-            // if (_character.state != CharacterState.Idle && _character.state != CharacterState.Dead)
-            if (_character.state != CharacterState.Dead && _character.state != CharacterState.Falling)
+            if (_player.state != PlayerState.Dead && _player.state != PlayerState.Falling)
             {
                 Transform animTransform = transform.GetChild(0);
                 animTransform.localPosition = Vector3.zero;
@@ -129,7 +133,7 @@ namespace ARdomDash
             UpdateGrounded();
             UpdateAnimator();
 
-            if (_character.state != CharacterState.Running && _character.state != CharacterState.Jumping)
+            if (_player.state != PlayerState.Running && _player.state != PlayerState.Jumping)
             {
                 // Do nothing
                 return;
@@ -151,9 +155,9 @@ namespace ARdomDash
                 }
             }
 
-            if (!_character.grounded)
+            if (!Grounded && !Jumping)
             {
-                _character.state = CharacterState.Falling;
+                _player.state = PlayerState.Falling;
             }
 
             if (_targetPosition != null)
@@ -178,15 +182,15 @@ namespace ARdomDash
             switch (state)
             {
                 case SessionState.Scanning:
-                    _character.state = CharacterState.Idle;
+                    _player.state = PlayerState.Idle;
                     break;
                 case SessionState.InitCountdown:
                 case SessionState.Countdown:
-                    _character.state = CharacterState.Ready;
+                    _player.state = PlayerState.Ready;
                     break;
                 case SessionState.InitPlaying:
                 case SessionState.Playing:
-                    _character.state = CharacterState.Running;
+                    _player.state = PlayerState.Running;
                     break;
                 case SessionState.Continue:
                     break;
@@ -198,38 +202,38 @@ namespace ARdomDash
 
         private void UpdateAnimator()
         {
-            if (_character.state  == _prevState)
+            if (_player.state  == _prevState)
             {
                 return;
             }
 
-            _prevState = _character.state ;
+            _prevState = _player.state ;
 
-            Debug.Log($"Updating animator to state: {_character.state }");
+            Debug.Log($"Updating animator to state: {_player.state }");
 
             // ClearAllTriggers();
 
-            switch (_character.state )
+            switch (_player.state )
             {
-                case CharacterState.Idle:
+                case PlayerState.Idle:
                     break;
-                case CharacterState.Ready:
+                case PlayerState.Ready:
                     _animator.SetTrigger("ready");
                     break;
-                case CharacterState.Running:
+                case PlayerState.Running:
                     _animator.SetBool("running", true);
                     break;
-                case CharacterState.Jumping:
+                case PlayerState.Jumping:
                     _animator.SetTrigger("jump");
                     break;
-                case CharacterState.Rolling:
+                case PlayerState.Rolling:
                     _animator.SetTrigger("roll");
                     break;
-                case CharacterState.Falling:
+                case PlayerState.Falling:
                     _animator.SetBool("running", false);
                     _animator.SetTrigger("falling");
                     break;
-                case CharacterState.Dead:
+                case PlayerState.Dead:
                     break;
                 default:
                     Debug.LogWarning("Unknown character state");
@@ -244,9 +248,9 @@ namespace ARdomDash
             var distance = 0.1f;
 
             LayerMask mask = LayerMask.GetMask("Ground");
-            _character.grounded = Physics.Raycast(origin, direction, distance, mask);
+            _player.grounded = Physics.Raycast(origin, direction, distance, mask);
             
-            if (_character.grounded)
+            if (_player.grounded)
             {
                 Debug.DrawRay(origin, Vector3.down * distance, Color.green);
             }
@@ -260,36 +264,36 @@ namespace ARdomDash
         {
             if (!Running)
             {
-                Debug.Log($"Skip jump because character is not running - state: {_character.state}");
+                Debug.Log($"Skip jump because character is not running - state: {_player.state}");
                 return;
             }
 
             Debug.Log("Jump!");
-            _character.state = CharacterState.Jumping;
+            _player.state = PlayerState.Jumping;
         }
 
         public void OnJumpEnded()
         {
             Debug.Log("Jump ended!");
-            _character.state = CharacterState.Running;
+            _player.state = PlayerState.Running;
         }
 
         public void Roll()
         {
-            if (_character.state != CharacterState.Running)
+            if (_player.state != PlayerState.Running)
             {
-                Debug.Log($"Skip roll because character is not running - state: {_character.state}");
+                Debug.Log($"Skip roll because character is not running - state: {_player.state}");
                 return;
             }
 
             Debug.Log("Rolling");
-            _character.state = CharacterState.Rolling;
+            _player.state = PlayerState.Rolling;
         }
 
         public void OnRollEnded()
         {
             Debug.Log("Roll ended");
-            _character.state = CharacterState.Running;
+            _player.state = PlayerState.Running;
         }
 
         public void MoveTo(Vector3 targetPosition)
@@ -299,9 +303,9 @@ namespace ARdomDash
 
         public void TurnRight()
         {
-            if (_character.state != CharacterState.Running)
+            if (!Running && !Jumping)
             {
-                Debug.Log($"Skip turn right because character is not running - state: {_character.state}");
+                Debug.Log($"Skip turn right - state: {_player.state}");
                 return;
             }
 
@@ -319,9 +323,9 @@ namespace ARdomDash
 
         public void TurnLeft()
         {
-            if (_character.state != CharacterState.Running)
+            if (!Running && !Jumping)
             {
-                Debug.Log($"Skip turn left because character is not running - state: {_character.state}");
+                Debug.Log($"Skip turn left - state: {_player.state}");
                 return;
             }
 
@@ -383,7 +387,7 @@ namespace ARdomDash
             else if (collision.collider.gameObject.layer == Layers.POOL_BASE)
             {
                 // Debug.Log("Character is at the bottom of the pool");
-                _character.state = CharacterState.Dead;
+                _player.state = PlayerState.Dead;
             }
             else
             {
@@ -393,7 +397,7 @@ namespace ARdomDash
 
         public void OnDrown()
         {
-            _character.state = CharacterState.Dead;
+            _player.state = PlayerState.Dead;
         }
 
         public void HandleReward(GameObject reward)

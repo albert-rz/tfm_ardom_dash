@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 2878584163dd10541ab1046559e4260a
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 243771
+  packageName: Stylized Spark Particles
+  packageVersion: 1.0
+  assetPath: Assets/Unluck Software/Stylized Particles/Sparks/Prefabs/Stylized Spark
+    - Simple Solid.prefab
+  uploadId: 554697

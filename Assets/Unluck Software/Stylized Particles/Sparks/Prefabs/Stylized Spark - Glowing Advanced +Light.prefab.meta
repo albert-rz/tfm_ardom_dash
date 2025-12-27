@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: fc6d2f204c7b56649a4d62540738555b
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 243771
+  packageName: Stylized Spark Particles
+  packageVersion: 1.0
+  assetPath: Assets/Unluck Software/Stylized Particles/Sparks/Prefabs/Stylized Spark
+    - Glowing Advanced +Light.prefab
+  uploadId: 554697

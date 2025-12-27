@@ -107,6 +107,10 @@ namespace ARdomDash
             transform.Find("HoleDetector")
                 .gameObject.GetComponent<ObjectDetector>()
                 .Init(Tags.HOLE, Jump);
+
+            transform.Find("BombDetector")
+                .gameObject.GetComponent<ObjectDetector>()
+                .Init(Tags.BOMB, Jump);
         }
 
         private void ResetCharacter()

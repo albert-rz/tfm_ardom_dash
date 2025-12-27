@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 08957199fcb8c75459eeb58c7ac46486
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 243771
+  packageName: Stylized Spark Particles
+  packageVersion: 1.0
+  assetPath: Assets/Unluck Software/Stylized Particles/Sparks/Prefabs/Stylized Spark
+    - Glowing Burst.prefab
+  uploadId: 554697

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 940adb4492ce7c84eae128b1b5411b8d
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 243771
+  packageName: Stylized Spark Particles
+  packageVersion: 1.0
+  assetPath: Assets/Unluck Software/Stylized Particles/Sparks/Prefabs/Stylized Spark
+    - Glowing Simple.prefab
+  uploadId: 554697

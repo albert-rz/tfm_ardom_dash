@@ -4,7 +4,7 @@ namespace ARdomDash
 {
     public static class Constants
     {
-        public const string BUILD_ID = "202512261340";
+        public const string BUILD_ID = "202512280630";
     }
 
     public static class Layers
@@ -26,6 +26,7 @@ namespace ARdomDash
         public const string HOLE = "Hole";
         public const string OBSTACLE = "Obstacle";
         public const string PLAYER = "Player";
+        public const string BOMB = "Bomb";
         public const string WAYPOINT_STRAIGHT = "WaypointStraight";
         public const string WAYPOINT_TURN_LEFT = "WaypointTurnLeft";
         public const string WAYPOINT_TURN_RIGHT = "WaypointTurnRight";

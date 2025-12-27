@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 4b2a9c95779c8764aa5fc321e89e5bdd
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 243771
+  packageName: Stylized Spark Particles
+  packageVersion: 1.0
+  assetPath: Assets/Unluck Software/Stylized Particles/Sparks/Prefabs/Stylized Sparks
+    - Sparky Sparks Burst.prefab
+  uploadId: 554697

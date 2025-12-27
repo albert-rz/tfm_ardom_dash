@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: c029c5be6b9896f42aa1e456229489bd
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 243771
+  packageName: Stylized Spark Particles
+  packageVersion: 1.0
+  assetPath: Assets/Unluck Software/Stylized Particles/Sparks/Prefabs/Stylized Spark
+    - Sparkler Blue.prefab
+  uploadId: 554697

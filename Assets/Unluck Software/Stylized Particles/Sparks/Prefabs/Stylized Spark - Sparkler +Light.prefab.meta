@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: c5268c492518da2419e0b5472c422318
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 243771
+  packageName: Stylized Spark Particles
+  packageVersion: 1.0
+  assetPath: Assets/Unluck Software/Stylized Particles/Sparks/Prefabs/Stylized Spark
+    - Sparkler +Light.prefab
+  uploadId: 554697

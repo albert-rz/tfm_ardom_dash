@@ -40,7 +40,7 @@ namespace ARdomDash
         }
 
         public GameReward Next()
-        {            
+        {
             if (_counter <= 0)
             {
                 UpdateRewardMode();

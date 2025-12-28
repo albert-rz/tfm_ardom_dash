@@ -12,6 +12,7 @@ namespace ARdomDash
         Rolling,
         Falling,
         DyingForward,
+        SlowlyDyingForward,
         Dead,
     }
 

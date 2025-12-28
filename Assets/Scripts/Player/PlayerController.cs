@@ -35,6 +35,8 @@ namespace ARdomDash
         // Properties
         public bool Jumping => _player.state == PlayerState.Jumping;
         public bool Running => _player.state == PlayerState.Running;
+
+        public bool Rolling => _player.state == PlayerState.Rolling;
         public bool Grounded => _player.grounded;
 
         public void OnEnable()
@@ -86,7 +88,10 @@ namespace ARdomDash
                 }
             }
 
-            // Init waypoint detectors
+            // Disable head collider
+            EnableObstacleCollider("HeadCollider", false);
+            
+            // Init waypoint detectors and colliders
             transform.Find("StraightWaypointDetector")
                 .gameObject
                 .GetComponent<WaypointDetector>()
@@ -115,6 +120,14 @@ namespace ARdomDash
             transform.Find("BombCollider")
                 .gameObject.GetComponent<ObjectDetector>()
                 .Init(Tags.BOMB, DieForward);
+
+            transform.Find("SwiperRollCollider")
+                .gameObject.GetComponent<ObjectDetector>()
+                .Init(Tags.SWIPER_ROLL, SlowlyDieForward);
+
+            transform.Find("SwiperRollDetector")
+                .gameObject.GetComponent<ObjectDetector>()
+                .Init(Tags.SWIPER_ROLL, Roll);
         }
 
         private void ResetCharacter()
@@ -141,7 +154,7 @@ namespace ARdomDash
             UpdateGrounded();
             UpdateAnimator();
 
-            if (_player.state != PlayerState.Running && _player.state != PlayerState.Jumping)
+            if (!Running && !Jumping && !Rolling)
             {
                 // Do nothing
                 return;
@@ -245,6 +258,10 @@ namespace ARdomDash
                     _animator.SetBool("running", false);
                     _animator.SetTrigger("dieForward");
                     break;
+                case PlayerState.SlowlyDyingForward:
+                    _animator.SetBool("running", false);
+                    _animator.SetTrigger("slowlyDieForward");
+                    break;
                 case PlayerState.Dead:
                     break;
                 default:
@@ -272,6 +289,11 @@ namespace ARdomDash
             }
         }
 
+        public void MoveTo(Vector3 targetPosition)
+        {
+            _targetPosition = targetPosition;
+        }
+
         public void Jump()
         {
             if (!Running)
@@ -283,7 +305,11 @@ namespace ARdomDash
             Debug.Log("Jump!");
             _player.state = PlayerState.Jumping;
 
-            EnableObstacleColliders(false);
+            // While jumping, do not collide with bombs
+            EnableObstacleCollider("BombCollider", false);
+
+            // While jumping, enable collecting diamond with the head
+            EnableObstacleCollider("HeadCollider", true);
         }
 
         public void OnJumpEnded()
@@ -291,7 +317,8 @@ namespace ARdomDash
             Debug.Log("Jump ended!");
             _player.state = PlayerState.Running;
 
-            EnableObstacleColliders(true);
+            EnableObstacleCollider("BombCollider", true);
+            EnableObstacleCollider("HeadCollider", false);
         }
 
         public void Roll()
@@ -304,17 +331,14 @@ namespace ARdomDash
 
             Debug.Log("Rolling");
             _player.state = PlayerState.Rolling;
+            EnableObstacleCollider("SwiperRollCollider", false);
         }
 
         public void OnRollEnded()
         {
             Debug.Log("Roll ended");
             _player.state = PlayerState.Running;
-        }
-
-        public void MoveTo(Vector3 targetPosition)
-        {
-            _targetPosition = targetPosition;
+            EnableObstacleCollider("SwiperRollCollider", true);
         }
 
         public void TurnRight()
@@ -443,9 +467,14 @@ namespace ARdomDash
             _player.state = PlayerState.Dead;
         }
 
-        private void EnableObstacleColliders(bool value)
+        public void SlowlyDieForward()
         {
-            transform.Find("BombCollider").gameObject.SetActive(value);
+            _player.state = PlayerState.SlowlyDyingForward;
+        }
+
+        private void EnableObstacleCollider(string collider, bool value)
+        {
+            transform.Find(collider).gameObject.SetActive(value);
         }
     }
 }

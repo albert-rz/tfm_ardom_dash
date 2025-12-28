@@ -35,6 +35,10 @@ namespace ARdomDash
         [SerializeField]
         private GameObject _bombPrefab;
 
+        [Tooltip("Swiper roll prefab")]
+        [SerializeField]
+        private GameObject _swiperRollPrefab;
+
         [Tooltip("Yellow diamond prefab")]
         [SerializeField]
         private GameObject _yellowDiamond;
@@ -107,9 +111,6 @@ namespace ARdomDash
         }
         public void AddCell(Cell cell, GameReward reward = GameReward.NONE, GameObstacle obstacle = GameObstacle.NONE)
         {
-            // Create cell game object
-            GameObject cellObj;
-
             string rewardPos = "RefpointOne";
             string obstaclePos = "RefpointThree";
 
@@ -117,11 +118,18 @@ namespace ARdomDash
             {
                 rewardPos = "RefpointTwo";
             }
+            else if (obstacle == GameObstacle.BARRIER)
+            {
+                obstaclePos = "RefpointFour";
+            }
 
             if (reward == GameReward.SINGLE_POINT_UP)
             {
                 rewardPos = "RefpointTwo";
             }
+
+            // Create cell game object
+            GameObject cellObj;
 
             switch(cell.Code)
             {
@@ -181,6 +189,8 @@ namespace ARdomDash
             }
 
             // Add reward
+            GameObject rewardObj;
+
             switch (reward)
             {
                 case GameReward.NONE:
@@ -189,15 +199,15 @@ namespace ARdomDash
                 case GameReward.SINGLE_POINT_DOWN:
                     try
                     {
-                        GameObject downObj  = Instantiate(_yellowDiamond, cellObj.GetNamedChild(rewardPos).transform);
+                        rewardObj  = Instantiate(_yellowDiamond, cellObj.GetNamedChild(rewardPos).transform);
                         
-                        downObj.transform.localPosition = new Vector3(0f, 0f, 0f);
-                        downObj.transform.localRotation = Quaternion.identity;
-                        downObj.transform.localScale = new Vector3(0.15f, 0.15f, 0.15f);
+                        rewardObj.transform.localPosition = new Vector3(0f, 0f, 0f);
+                        rewardObj.transform.localRotation = Quaternion.identity;
+                        rewardObj.transform.localScale = new Vector3(0.15f, 0.15f, 0.15f);
                     }
                     catch
                     {
-                        Debug.Log($"Reward {reward} not added (safe)");
+                        Debug.LogWarning($"Reward {reward} not added (safe)");
                     }
 
                     break;
@@ -205,15 +215,15 @@ namespace ARdomDash
                 case GameReward.SINGLE_POINT_UP:
                     try
                     {
-                        GameObject upObj  = Instantiate(_greenDiamond, cellObj.GetNamedChild(rewardPos).transform);
+                        rewardObj  = Instantiate(_greenDiamond, cellObj.GetNamedChild(rewardPos).transform);
                         
-                        upObj.transform.localPosition = new Vector3(0f, 0f, 0f);
-                        upObj.transform.localRotation = Quaternion.identity;
-                        upObj.transform.localScale = new Vector3(0.15f, 0.15f, 0.15f);
+                        rewardObj.transform.localPosition = new Vector3(0f, 0f, 0f);
+                        rewardObj.transform.localRotation = Quaternion.identity;
+                        rewardObj.transform.localScale = new Vector3(0.15f, 0.15f, 0.15f);
                     }
                     catch
                     {
-                        Debug.Log($"Reward {reward} not added (safe)");
+                        Debug.LogWarning($"Reward {reward} not added (safe)");
                     }
                     break;
 
@@ -223,6 +233,8 @@ namespace ARdomDash
             }
 
             // Add obstacle
+            GameObject obstacleObj;
+
             switch (obstacle)
             {
                 case GameObstacle.NONE:
@@ -235,15 +247,30 @@ namespace ARdomDash
                 case GameObstacle.BOMB:
                     try
                     {
-                        GameObject upObj  = Instantiate(_bombPrefab, cellObj.GetNamedChild(obstaclePos).transform);
+                        obstacleObj  = Instantiate(_bombPrefab, cellObj.GetNamedChild(obstaclePos).transform);
                         
-                        upObj.transform.localPosition = new Vector3(0f, 0f, 0f);
-                        upObj.transform.localRotation = Quaternion.identity;
-                        upObj.transform.localScale = new Vector3(0.2f, 0.2f, 0.2f);
+                        obstacleObj.transform.localPosition = new Vector3(0f, 0f, 0f);
+                        obstacleObj.transform.localRotation = Quaternion.identity;
+                        obstacleObj.transform.localScale = new Vector3(0.2f, 0.2f, 0.2f);
                     }
                     catch
                     {
-                        Debug.Log($"Reward {reward} not added (safe)");
+                        Debug.Log($"Obstacle {obstacle} not added (safe)");
+                    }
+                    break;
+
+                case GameObstacle.BARRIER:
+                    try
+                    {
+                        obstacleObj  = Instantiate(_swiperRollPrefab, cellObj.GetNamedChild(obstaclePos).transform);
+                        
+                        obstacleObj.transform.localPosition = new Vector3(0f, 0f, 0f);
+                        obstacleObj.transform.localRotation = Quaternion.identity;
+                        obstacleObj.transform.localScale = new Vector3(1f, 1f, 1f);
+                    }
+                    catch
+                    {
+                        Debug.LogWarning($"Obstacle {obstacle} not added (safe)");
                     }
                     break;
 

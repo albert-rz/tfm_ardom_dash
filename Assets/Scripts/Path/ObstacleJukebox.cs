@@ -7,7 +7,8 @@ namespace ARdomDash
     {
         NONE,
         HOLE,
-        BOMB
+        BOMB,
+        BARRIER
     }
 
     public class ObstacleJukebox
@@ -31,13 +32,17 @@ namespace ARdomDash
 
             GameObstacle obstacle = GameObstacle.NONE;
 
-            switch (_random.Next(2))
+            switch (_random.Next(3))
             {
                 case 0:
                     obstacle = GameObstacle.BOMB;
                     break;
 
                 case 1:
+                    obstacle = GameObstacle.BARRIER;
+                    break;
+
+                case 2:
                     obstacle = GameObstacle.HOLE;
                     break;
 

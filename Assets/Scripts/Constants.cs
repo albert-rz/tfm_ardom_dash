@@ -21,6 +21,8 @@ namespace ARdomDash
 
     public static class Tags
     {
+        public const string BARRIER = "Barrier";
+        public const string BOMB = "Bomb";
         public const string DIAMOND_GREEN = "DiamondGreen";
         public const string DIAMOND_YELLOW = "DiamondYellow";
         public const string HOLE = "Hole";
@@ -28,7 +30,7 @@ namespace ARdomDash
         public const string PLAYER = "Player";
         public const string PLYAER_DETECTOR = "PlayerDetector";
         public const string PLAYER_OBSTACLE_COLLIDER = "PlayerObstacleCollider";
-        public const string BOMB = "Bomb";
+        public const string SWIPER_ROLL = "SwiperRoll";
         public const string WAYPOINT_STRAIGHT = "WaypointStraight";
         public const string WAYPOINT_TURN_LEFT = "WaypointTurnLeft";
         public const string WAYPOINT_TURN_RIGHT = "WaypointTurnRight";

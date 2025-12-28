@@ -11,6 +11,7 @@ namespace ARdomDash
         Jumping,
         Rolling,
         Falling,
+        DyingForward,
         Dead,
     }
 

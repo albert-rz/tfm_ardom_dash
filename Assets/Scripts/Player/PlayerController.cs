@@ -111,6 +111,10 @@ namespace ARdomDash
             transform.Find("BombDetector")
                 .gameObject.GetComponent<ObjectDetector>()
                 .Init(Tags.BOMB, Jump);
+
+            transform.Find("BombCollider")
+                .gameObject.GetComponent<ObjectDetector>()
+                .Init(Tags.BOMB, DieForward);
         }
 
         private void ResetCharacter()
@@ -237,6 +241,10 @@ namespace ARdomDash
                     _animator.SetBool("running", false);
                     _animator.SetTrigger("falling");
                     break;
+                case PlayerState.DyingForward:
+                    _animator.SetBool("running", false);
+                    _animator.SetTrigger("dieForward");
+                    break;
                 case PlayerState.Dead:
                     break;
                 default:
@@ -274,12 +282,16 @@ namespace ARdomDash
 
             Debug.Log("Jump!");
             _player.state = PlayerState.Jumping;
+
+            EnableObstacleColliders(false);
         }
 
         public void OnJumpEnded()
         {
             Debug.Log("Jump ended!");
             _player.state = PlayerState.Running;
+
+            EnableObstacleColliders(true);
         }
 
         public void Roll()
@@ -347,11 +359,7 @@ namespace ARdomDash
 
         void OnTriggerEnter(Collider other)
         {
-            if (other.gameObject.layer == Layers.DIAMOND)
-            {
-                // HandleReward(other.gameObject);
-            }
-            else if (other.gameObject.layer == Layers.GROUND)
+            if (other.gameObject.layer == Layers.GROUND)
             {
                 Debug.Log($"Character is in new cell: {other.gameObject.transform.position}");
             }
@@ -423,6 +431,21 @@ namespace ARdomDash
             {
                 Debug.LogError($"Unknown reward tag: {reward.tag}");
             }
+        }
+
+        public void DieForward()
+        {
+            _player.state = PlayerState.DyingForward;
+        }
+
+        public void OnDieForwardEnded()
+        {
+            _player.state = PlayerState.Dead;
+        }
+
+        private void EnableObstacleColliders(bool value)
+        {
+            transform.Find("BombCollider").gameObject.SetActive(value);
         }
     }
 }

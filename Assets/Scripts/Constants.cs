@@ -10,10 +10,10 @@ namespace ARdomDash
     public static class Layers
     {
         public static int BARRIER = LayerMask.NameToLayer("Barrier");
-        public static int PLAYER = LayerMask.NameToLayer("Player");
         public static int DIAMOND = LayerMask.NameToLayer("Diamond");
         public static int GROUND = LayerMask.NameToLayer("Ground");
-        public static int CHARACTER_BACK_DETECTOR = LayerMask.NameToLayer("CharacterBackDetector");
+        public static int OBSTACLE = LayerMask.NameToLayer("Obstacle");
+        public static int PLAYER = LayerMask.NameToLayer("Player");
         public static int POOL_BASE = LayerMask.NameToLayer("PoolBase");
         public static int WALL = LayerMask.NameToLayer("Wall");
         public static int WAYPOINT = LayerMask.NameToLayer("Waypoint");
@@ -26,6 +26,8 @@ namespace ARdomDash
         public const string HOLE = "Hole";
         public const string OBSTACLE = "Obstacle";
         public const string PLAYER = "Player";
+        public const string PLYAER_DETECTOR = "PlayerDetector";
+        public const string PLAYER_OBSTACLE_COLLIDER = "PlayerObstacleCollider";
         public const string BOMB = "Bomb";
         public const string WAYPOINT_STRAIGHT = "WaypointStraight";
         public const string WAYPOINT_TURN_LEFT = "WaypointTurnLeft";

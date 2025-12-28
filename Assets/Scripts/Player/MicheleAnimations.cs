@@ -18,6 +18,12 @@ namespace ARdomDash
             }
         }
 
+        public void OnDieForwardEnded()
+        {
+            Debug.Log("Dying forward animation ended!");
+            _controller.OnDieForwardEnded();
+        }
+
         public void OnJumpEnded()
         {
             Debug.Log("Jump animation ended!");

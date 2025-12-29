@@ -19,8 +19,8 @@ namespace ARdomDash
     {
         // Events
         public static event Action OnJump;
-        public static event Action OnTurnRight;
-        public static event Action OnTurnLeft;
+        public static event Action OnSwipeRight;
+        public static event Action OnSwipeLeft;
         public static event Action OnRoll;
 
         // Scriptable objects
@@ -120,12 +120,12 @@ namespace ARdomDash
                 if (delta.x > 0)
                 {
                     Debug.Log("Swipe Right");
-                    OnTurnRight?.Invoke();
+                    OnSwipeRight?.Invoke();
                 }
                 else
                 {   
                     Debug.Log("Swipe Left");
-                    OnTurnLeft?.Invoke();
+                    OnSwipeLeft?.Invoke();
                 }
             }
             else
@@ -155,11 +155,11 @@ namespace ARdomDash
             }
             else if (Keyboard.current.lKey.wasPressedThisFrame)
             {
-                OnTurnRight?.Invoke();
+                OnSwipeRight?.Invoke();
             }
             else if (Keyboard.current.jKey.wasPressedThisFrame)
             {
-                OnTurnLeft?.Invoke();
+                OnSwipeLeft?.Invoke();
             }
         }
     }

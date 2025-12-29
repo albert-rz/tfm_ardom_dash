@@ -14,7 +14,7 @@ namespace ARdomDash
         EAST
     }
 
-    public enum Code
+    public enum CellCode
     {
         EMPTY,
         STRAIGHT,
@@ -42,14 +42,14 @@ namespace ARdomDash
 
     public static class CodesExtensions
     {
-        public static char ToChar(this Code code)
+        public static char ToChar(this CellCode code)
         {
             return code switch
             {
-                Code.EMPTY => '-',
-                Code.STRAIGHT => '#',
-                Code.TURN_RIGHT => 'R',
-                Code.TURN_LEFT => 'L',
+                CellCode.EMPTY => '-',
+                CellCode.STRAIGHT => '#',
+                CellCode.TURN_RIGHT => 'R',
+                CellCode.TURN_LEFT => 'L',
                 _ => '?'
             };
         }
@@ -64,13 +64,13 @@ namespace ARdomDash
         private int _col;
         public int Col => _col;
 
-        private Code _code;
-        public Code Code => _code;
+        private CellCode _code;
+        public CellCode Code => _code;
 
         private Direction _direction;
         public Direction Direction => _direction;
 
-        public Cell(int row, int col, Code code, Direction direction)
+        public Cell(int row, int col, CellCode code, Direction direction)
         {
             _row = row;
             _col = col;
@@ -87,7 +87,7 @@ namespace ARdomDash
 
     public class PathGenerator
     {
-        private Code[,] _board;
+        private CellCode[,] _board;
         private Direction _direction;
         private readonly List<Cell> _visibleCells;
         private readonly Random _random;
@@ -115,7 +115,7 @@ namespace ARdomDash
 
         public int LastCellRow => _visibleCells[^1].Row;
         public int LastCellCol => _visibleCells[^1].Col;
-        public Code LastCellCode => _visibleCells[^1].Code;
+        public CellCode LastCellCode => _visibleCells[^1].Code;
 
         public int SecondLastCellRow => _visibleCells[^2].Row;
         public int SecondLastCellCol => _visibleCells[^2].Col;
@@ -124,34 +124,34 @@ namespace ARdomDash
 
         public List<Cell> VisibleCells => _visibleCells;
 
-        public Code[,] Board => _board;
+        public CellCode[,] Board => _board;
 
         public void Start()
         {
-            _board = new Code[SIZE, SIZE];
+            _board = new CellCode[SIZE, SIZE];
 
             for (int r = 0; r < SIZE; r++)
                 for (int c = 0; c < SIZE; c++)
-                    _board[r, c] = Code.EMPTY;
+                    _board[r, c] = CellCode.EMPTY;
 
             _direction = Direction.NORTH;
             _visibleCells.Clear();
 
             int center = SIZE / 2;
-            Append(center, center, Code.STRAIGHT);
-            // NewCell();
-            // NewCell();
-            // NewCell();
-            // NewCell();
-            // NewCell();
-            // NewCell();
+            Append(center, center, CellCode.STRAIGHT);
+            NewCell();
+            NewCell();
+            NewCell();
+            NewCell();
+            NewCell();
+            NewCell();
 
-            Append(5, 6, Code.STRAIGHT);
-            Append(4, 6, Code.TURN_LEFT);
-            Append(4, 5, Code.TURN_LEFT);
-            Append(5, 5, Code.TURN_RIGHT);
-            Append(5, 4, Code.TURN_RIGHT);
-            Append(4, 4, Code.TURN_LEFT);
+            // Append(5, 6, Code.STRAIGHT);
+            // Append(4, 6, Code.TURN_LEFT);
+            // Append(4, 5, Code.TURN_LEFT);
+            // Append(5, 5, Code.TURN_RIGHT);
+            // Append(5, 4, Code.TURN_RIGHT);
+            // Append(4, 4, Code.TURN_LEFT);
         }
 
         public Cell NewCell()
@@ -228,7 +228,7 @@ namespace ARdomDash
             Debug.Log(msg);
         }
 
-        public Cell Append(int row, int col, Code code, bool autopop = true)
+        public Cell Append(int row, int col, CellCode code, bool autopop = true)
         {
             Cell cell = new Cell(row, col, code, _direction);
             _visibleCells.Add(cell);
@@ -240,7 +240,7 @@ namespace ARdomDash
             if (autopop && _visibleCells.Count > NUM_VISIBLE)
             {
                 var first = _visibleCells[0];
-                _board[first.Row, first.Col] = Code.EMPTY;
+                _board[first.Row, first.Col] = CellCode.EMPTY;
                 _visibleCells.RemoveAt(0);
             }
 
@@ -250,7 +250,7 @@ namespace ARdomDash
         private Cell AppendInner(int row, int col)
         {
             int minStraight = _random.Next(MIN_STRAIGHT, BOUND_INNER + 1);
-            Code code = RandomTurn(minStraight);
+            CellCode code = RandomTurn(minStraight);
             return Append(row, col, code);
         }
 
@@ -264,25 +264,25 @@ namespace ARdomDash
 
             if (atHardWall)
             {
-                Code code = _random.Next(2) == 0 ? Code.TURN_RIGHT : Code.TURN_LEFT;
+                CellCode code = _random.Next(2) == 0 ? CellCode.TURN_RIGHT : CellCode.TURN_LEFT;
                 return Append(row, col, code);
             }
 
             int minStraight = _random.Next(MIN_STRAIGHT, BOUND_WALL + 1);
-            Code turn = RandomTurn(minStraight);
+            CellCode turn = RandomTurn(minStraight);
 
-            if (turn == Code.TURN_LEFT || turn == Code.TURN_RIGHT)
+            if (turn == CellCode.TURN_LEFT || turn == CellCode.TURN_RIGHT)
             {
                 if (CanTurnLeft(row, col))
-                    return Append(row, col, Code.TURN_LEFT);
+                    return Append(row, col, CellCode.TURN_LEFT);
                 else if (CanTurnRight(row, col))
-                    return Append(row, col, Code.TURN_RIGHT);
+                    return Append(row, col, CellCode.TURN_RIGHT);
                 else
                     throw new Exception("Cannot turn left or right here!");
             }
             else
             {
-                return Append(row, col, Code.STRAIGHT);
+                return Append(row, col, CellCode.STRAIGHT);
             }
         }
 
@@ -292,21 +292,21 @@ namespace ARdomDash
             if (corner == Corner.NONE)
                 throw new Exception("This shouldn't have happened!");
 
-            Code code = Code.STRAIGHT;
+            CellCode code = CellCode.STRAIGHT;
 
             switch (corner)
             {
                 case Corner.TOP_LEFT:
-                    code = _direction == Direction.NORTH ? Code.TURN_RIGHT : Code.TURN_LEFT;
+                    code = _direction == Direction.NORTH ? CellCode.TURN_RIGHT : CellCode.TURN_LEFT;
                     break;
                 case Corner.TOP_RIGHT:
-                    code = _direction == Direction.NORTH ? Code.TURN_LEFT : Code.TURN_RIGHT;
+                    code = _direction == Direction.NORTH ? CellCode.TURN_LEFT : CellCode.TURN_RIGHT;
                     break;
                 case Corner.BOTTOM_LEFT:
-                    code = _direction == Direction.SOUTH ? Code.TURN_LEFT : Code.TURN_RIGHT;
+                    code = _direction == Direction.SOUTH ? CellCode.TURN_LEFT : CellCode.TURN_RIGHT;
                     break;
                 case Corner.BOTTOM_RIGHT:
-                    code = _direction == Direction.SOUTH ? Code.TURN_RIGHT : Code.TURN_LEFT;
+                    code = _direction == Direction.SOUTH ? CellCode.TURN_RIGHT : CellCode.TURN_LEFT;
                     break;
             }
 
@@ -318,20 +318,20 @@ namespace ARdomDash
             switch (_direction)
             {
                 case Direction.NORTH:
-                    if (LastCellCode == Code.TURN_RIGHT) _direction = Direction.EAST;
-                    else if (LastCellCode == Code.TURN_LEFT) _direction = Direction.WEST;
+                    if (LastCellCode == CellCode.TURN_RIGHT) _direction = Direction.EAST;
+                    else if (LastCellCode == CellCode.TURN_LEFT) _direction = Direction.WEST;
                     break;
                 case Direction.SOUTH:
-                    if (LastCellCode == Code.TURN_RIGHT) _direction = Direction.WEST;
-                    else if (LastCellCode == Code.TURN_LEFT) _direction = Direction.EAST;
+                    if (LastCellCode == CellCode.TURN_RIGHT) _direction = Direction.WEST;
+                    else if (LastCellCode == CellCode.TURN_LEFT) _direction = Direction.EAST;
                     break;
                 case Direction.EAST:
-                    if (LastCellCode == Code.TURN_RIGHT) _direction = Direction.SOUTH;
-                    else if (LastCellCode == Code.TURN_LEFT) _direction = Direction.NORTH;
+                    if (LastCellCode == CellCode.TURN_RIGHT) _direction = Direction.SOUTH;
+                    else if (LastCellCode == CellCode.TURN_LEFT) _direction = Direction.NORTH;
                     break;
                 case Direction.WEST:
-                    if (LastCellCode == Code.TURN_RIGHT) _direction = Direction.NORTH;
-                    else if (LastCellCode == Code.TURN_LEFT) _direction = Direction.SOUTH;
+                    if (LastCellCode == CellCode.TURN_RIGHT) _direction = Direction.NORTH;
+                    else if (LastCellCode == CellCode.TURN_LEFT) _direction = Direction.SOUTH;
                     break;
             }
         }
@@ -340,7 +340,7 @@ namespace ARdomDash
         {
             if (row < 0 || col < 0) return false;
             if (row >= SIZE || col >= SIZE) return false;
-            return _board[row, col] == Code.EMPTY;
+            return _board[row, col] == CellCode.EMPTY;
         }
 
         private bool IsWall(int row, int col)
@@ -369,7 +369,7 @@ namespace ARdomDash
             return ARdomDash.CellType.INNER;
         }
 
-        private Code RandomTurn(int minStraight = 2)
+        private CellCode RandomTurn(int minStraight = 2)
         {
             try
             {
@@ -378,7 +378,7 @@ namespace ARdomDash
 
                 while (i <= minStraight && prevsAreStraight)
                 {
-                    prevsAreStraight = _visibleCells[^i].Code == Code.STRAIGHT;
+                    prevsAreStraight = _visibleCells[^i].Code == CellCode.STRAIGHT;
                     i++;
                 }
 
@@ -387,19 +387,19 @@ namespace ARdomDash
                     int r = _random.Next(3);
                     return r switch
                     {
-                        0 => Code.TURN_RIGHT,
-                        1 => Code.TURN_LEFT,
-                        _ => Code.STRAIGHT
+                        0 => CellCode.TURN_RIGHT,
+                        1 => CellCode.TURN_LEFT,
+                        _ => CellCode.STRAIGHT
                     };
                 }
                 else
                 {
-                    return Code.STRAIGHT;
+                    return CellCode.STRAIGHT;
                 }
             }
             catch
             {
-                return Code.STRAIGHT;
+                return CellCode.STRAIGHT;
             }
         }
 

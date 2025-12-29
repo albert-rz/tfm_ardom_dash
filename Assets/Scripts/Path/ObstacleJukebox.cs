@@ -8,11 +8,12 @@ namespace ARdomDash
         NONE,
         HOLE,
         BOMB,
-        BARRIER
+        SWIPER_ROLL
     }
 
     public class ObstacleJukebox
     {
+        private SessionSettings _session;
         private Random _random;
         private int _counter;
 
@@ -20,10 +21,13 @@ namespace ARdomDash
         {
             _random = new Random();
             _counter = _random.Next(5, 10);
+            _session = Utils.LoadSession();
         }
 
         public GameObstacle Next()
         {
+            // return GameObstacle.NONE;
+
             if (_counter > 0)
             {
                 _counter -= 1;
@@ -39,7 +43,7 @@ namespace ARdomDash
                     break;
 
                 case 1:
-                    obstacle = GameObstacle.BARRIER;
+                    obstacle = GameObstacle.SWIPER_ROLL;
                     break;
 
                 case 2:

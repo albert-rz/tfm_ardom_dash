@@ -118,12 +118,12 @@ namespace ARdomDash
             {
                 rewardPos = "RefpointTwo";
             }
-            else if (obstacle == GameObstacle.BARRIER)
+            else if (obstacle == GameObstacle.SWIPER_ROLL)
             {
                 obstaclePos = "RefpointFour";
             }
 
-            if (reward == GameReward.SINGLE_POINT_UP)
+            if (reward == GameReward.SINGLE_POINT)
             {
                 rewardPos = "RefpointTwo";
             }
@@ -133,16 +133,16 @@ namespace ARdomDash
 
             switch(cell.Code)
             {
-                case Code.STRAIGHT:
+                case CellCode.STRAIGHT:
                     cellObj = Instantiate(
                         obstacle == GameObstacle.HOLE ? _holeCellPrefab : _straightCellPrefab,
                         _path.transform
                     );
                     break;
-                case Code.TURN_LEFT:
+                case CellCode.TURN_LEFT:
                     cellObj = Instantiate(_turnLeftCellPrefab, _path.transform);
                     break;
-                case Code.TURN_RIGHT:
+                case CellCode.TURN_RIGHT:
                     cellObj = Instantiate(_turnRightCellPrefab, _path.transform);
                     break;
                 default:
@@ -196,7 +196,7 @@ namespace ARdomDash
                 case GameReward.NONE:
                     break;
 
-                case GameReward.SINGLE_POINT_DOWN:
+                case GameReward.DOUBLE_POINT:
                     try
                     {
                         rewardObj  = Instantiate(_yellowDiamond, cellObj.GetNamedChild(rewardPos).transform);
@@ -212,7 +212,7 @@ namespace ARdomDash
 
                     break;
 
-                case GameReward.SINGLE_POINT_UP:
+                case GameReward.SINGLE_POINT:
                     try
                     {
                         rewardObj  = Instantiate(_greenDiamond, cellObj.GetNamedChild(rewardPos).transform);
@@ -259,7 +259,7 @@ namespace ARdomDash
                     }
                     break;
 
-                case GameObstacle.BARRIER:
+                case GameObstacle.SWIPER_ROLL:
                     try
                     {
                         obstacleObj  = Instantiate(_swiperRollPrefab, cellObj.GetNamedChild(obstaclePos).transform);

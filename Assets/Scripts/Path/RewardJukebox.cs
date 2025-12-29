@@ -8,8 +8,8 @@ namespace ARdomDash
     public enum GameReward
     {
         NONE,
-        SINGLE_POINT_DOWN,
-        SINGLE_POINT_UP
+        DOUBLE_POINT,
+        SINGLE_POINT
     }
 
     public enum RewardMode
@@ -55,12 +55,12 @@ namespace ARdomDash
                     break;
                 
                 case RewardMode.SIMPLE:
-                    reward = GameReward.SINGLE_POINT_DOWN;
+                    reward = GameReward.DOUBLE_POINT;
                     _pastRewards.Enqueue(1);
                     break;
 
                 case RewardMode.SHORT:
-                    reward = GameReward.SINGLE_POINT_UP;
+                    reward = GameReward.SINGLE_POINT;
                     _pastRewards.Enqueue(3);
                     break;
 

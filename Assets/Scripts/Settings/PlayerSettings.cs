@@ -5,15 +5,16 @@ namespace ARdomDash
     public enum PlayerState
     {
         Unknown,
+        Dead,
+        DyingForward,
+        Falling,
+        Jumping,
         Idle,
         Ready,
-        Running,
-        Jumping,
         Rolling,
-        Falling,
-        DyingForward,
+        Running,
         SlowlyDyingForward,
-        Dead,
+        Stumbling
     }
 
     [CreateAssetMenu(fileName = "PlayerSettings", menuName = "Scriptable Objects/PlayerSettings")]

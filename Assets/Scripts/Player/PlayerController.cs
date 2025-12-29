@@ -1,7 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.TextCore.Text;
 
 namespace ARdomDash
 {
@@ -37,14 +35,18 @@ namespace ARdomDash
         public bool Running => _player.state == PlayerState.Running;
 
         public bool Rolling => _player.state == PlayerState.Rolling;
+
+        public bool Stumbling => _player.state == PlayerState.Stumbling;
+
+        public bool Moving => Jumping || Running || Rolling || Stumbling;
         public bool Grounded => _player.grounded;
 
         public void OnEnable()
         {
             // Init events
             SwipeDetector.OnJump += Jump;
-            SwipeDetector.OnTurnRight += TurnRight;
-            SwipeDetector.OnTurnLeft += TurnLeft;
+            SwipeDetector.OnSwipeRight += OnSwipeRight;
+            SwipeDetector.OnSwipeLeft += OnSwipeLeft;
             SwipeDetector.OnRoll += Roll;
             GameManager.OnResetCharacter += ResetCharacter;
         }
@@ -53,8 +55,8 @@ namespace ARdomDash
         {
             // Remove events
             SwipeDetector.OnJump -= Jump;
-            SwipeDetector.OnTurnRight -= TurnRight;
-            SwipeDetector.OnTurnLeft -= TurnLeft;
+            SwipeDetector.OnSwipeRight -= OnSwipeRight;
+            SwipeDetector.OnSwipeLeft -= OnSwipeLeft;
             SwipeDetector.OnRoll -= Roll;
             GameManager.OnResetCharacter -= ResetCharacter;
         }
@@ -90,7 +92,7 @@ namespace ARdomDash
 
             // Disable head collider
             EnableObstacleCollider("HeadCollider", false);
-            
+
             // Init waypoint detectors and colliders
             transform.Find("StraightWaypointDetector")
                 .gameObject
@@ -250,6 +252,9 @@ namespace ARdomDash
                 case PlayerState.Rolling:
                     _animator.SetTrigger("roll");
                     break;
+                case PlayerState.Stumbling:
+                    _animator.SetTrigger("stumble");
+                    break;
                 case PlayerState.Falling:
                     _animator.SetBool("running", false);
                     _animator.SetTrigger("falling");
@@ -343,7 +348,7 @@ namespace ARdomDash
 
         public void TurnRight()
         {
-            if (!Running && !Jumping)
+            if (!Moving)
             {
                 Debug.Log($"Skip turn right - state: {_player.state}");
                 return;
@@ -361,9 +366,21 @@ namespace ARdomDash
             _isRotating = true;
         }
 
+        public void OnSwipeRight()
+        {
+            if (!_currentCell.CompareTag(Tags.TURN_RIGHT_CELL) && !Stumbling)
+            {
+                // _animator.SetTrigger("stumble");
+                _player.state = PlayerState.Stumbling;
+                return;
+            }
+
+            TurnRight();
+        }
+
         public void TurnLeft()
         {
-            if (!Running && !Jumping)
+            if (!Moving)
             {
                 Debug.Log($"Skip turn left - state: {_player.state}");
                 return;
@@ -381,11 +398,23 @@ namespace ARdomDash
             _isRotating = true;
         }
 
+        public void OnSwipeLeft()
+        {
+            if (!_currentCell.CompareTag(Tags.TURN_LEFT_CELL) && !Stumbling)
+            {
+                // _animator.SetTrigger("stumble");
+                _player.state = PlayerState.Stumbling;
+                return;
+            }
+
+            TurnLeft();
+        }
+
         void OnTriggerEnter(Collider other)
         {
             if (other.gameObject.layer == Layers.GROUND)
             {
-                Debug.Log($"Character is in new cell: {other.gameObject.transform.position}");
+                Debug.Log($"Character is in new cell: {other.gameObject.transform.position} {other.tag}");
             }
         }
 

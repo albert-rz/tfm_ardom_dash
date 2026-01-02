@@ -28,6 +28,11 @@ namespace ARdomDash
 
         void OnTriggerEnter(Collider other)
         {
+            if (string.IsNullOrWhiteSpace(_detectionTag))
+            {
+                return;
+            }
+
             if (other.CompareTag(_detectionTag))
             {
                 other.gameObject.GetComponent<Renderer>().material.color = _detectionColor;
@@ -40,6 +45,11 @@ namespace ARdomDash
 
         void OnTriggerExit(Collider other)
         {
+            if (string.IsNullOrWhiteSpace(_detectionTag))
+            {
+                return;
+            }
+
             if (other.CompareTag(_detectionTag))
             {
                 // Delete waypoint

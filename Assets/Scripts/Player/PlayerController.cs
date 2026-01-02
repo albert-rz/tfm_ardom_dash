@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEngine;
 
 namespace ARdomDash
@@ -28,7 +29,9 @@ namespace ARdomDash
         private Vector3 _targetPosition;
         private GameObject _currentCell;
 
-        private float _speed = 0.15f;
+        private const float _RUN_SPEED = 0.15f;
+        private const float _STUMBLE_SPEED = 0.1f;
+        private float _speed = _RUN_SPEED;
 
         // Properties
         public bool Jumping => _player.state == PlayerState.Jumping;
@@ -49,6 +52,10 @@ namespace ARdomDash
             SwipeDetector.OnSwipeLeft += OnSwipeLeft;
             SwipeDetector.OnRoll += Roll;
             GameManager.OnResetCharacter += ResetCharacter;
+
+            // Just in case, player remains frozen until path is ready
+            Freeze();
+            PathManager.OnPathReady += Unfreeze;
         }
 
         public void OnDisable()
@@ -59,6 +66,7 @@ namespace ARdomDash
             SwipeDetector.OnSwipeLeft -= OnSwipeLeft;
             SwipeDetector.OnRoll -= Roll;
             GameManager.OnResetCharacter -= ResetCharacter;
+            PathManager.OnPathReady -= Unfreeze;
         }
 
         void Awake()
@@ -71,6 +79,7 @@ namespace ARdomDash
             {
                 Debug.LogError("Animator component not found");
             }
+
         }
 
         void Start()
@@ -99,26 +108,6 @@ namespace ARdomDash
                 .GetComponent<WaypointDetector>()
                 .Init(Tags.WAYPOINT_STRAIGHT, MoveTo, Color.green);
 
-            transform.Find("RightWaypointDetector")
-                .gameObject.GetComponent<WaypointDetector>()
-                .Init(Tags.WAYPOINT_TURN_RIGHT, TurnRight, Color.blue);
-
-            transform.Find("LeftWaypointDetector")
-                .gameObject.GetComponent<WaypointDetector>()
-                .Init(Tags.WAYPOINT_TURN_LEFT, TurnLeft, Color.red);
-
-            transform.Find("DiamondDetector")
-                .gameObject.GetComponent<ObjectDetector>()
-                .Init(Tags.DIAMOND_GREEN, Jump);
-
-            transform.Find("HoleDetector")
-                .gameObject.GetComponent<ObjectDetector>()
-                .Init(Tags.HOLE, Jump);
-
-            transform.Find("BombDetector")
-                .gameObject.GetComponent<ObjectDetector>()
-                .Init(Tags.BOMB, Jump);
-
             transform.Find("BombCollider")
                 .gameObject.GetComponent<ObjectDetector>()
                 .Init(Tags.BOMB, DieForward);
@@ -127,9 +116,33 @@ namespace ARdomDash
                 .gameObject.GetComponent<ObjectDetector>()
                 .Init(Tags.SWIPER_ROLL, SlowlyDieForward);
 
-            transform.Find("SwiperRollDetector")
-                .gameObject.GetComponent<ObjectDetector>()
-                .Init(Tags.SWIPER_ROLL, Roll);
+            // Init detectors used for testing
+            if (_player.autopilot)
+            {
+                transform.Find("RightWaypointDetector")
+                    .gameObject.GetComponent<WaypointDetector>()
+                    .Init(Tags.WAYPOINT_TURN_RIGHT, TurnRight, Color.blue);
+
+                transform.Find("LeftWaypointDetector")
+                    .gameObject.GetComponent<WaypointDetector>()
+                    .Init(Tags.WAYPOINT_TURN_LEFT, TurnLeft, Color.red);
+
+                transform.Find("DiamondDetector")
+                    .gameObject.GetComponent<ObjectDetector>()
+                    .Init(Tags.DIAMOND_GREEN, Jump);
+
+                transform.Find("HoleDetector")
+                    .gameObject.GetComponent<ObjectDetector>()
+                    .Init(Tags.HOLE, Jump);
+
+                transform.Find("BombDetector")
+                    .gameObject.GetComponent<ObjectDetector>()
+                    .Init(Tags.BOMB, Jump);
+
+                transform.Find("SwiperRollDetector")
+                    .gameObject.GetComponent<ObjectDetector>()
+                    .Init(Tags.SWIPER_ROLL, Roll);
+            }
         }
 
         private void ResetCharacter()
@@ -156,7 +169,7 @@ namespace ARdomDash
             UpdateGrounded();
             UpdateAnimator();
 
-            if (!Running && !Jumping && !Rolling)
+            if (!Moving)
             {
                 // Do nothing
                 return;
@@ -253,6 +266,7 @@ namespace ARdomDash
                     _animator.SetTrigger("roll");
                     break;
                 case PlayerState.Stumbling:
+                    _animator.SetBool("running", false);
                     _animator.SetTrigger("stumble");
                     break;
                 case PlayerState.Falling:
@@ -370,8 +384,7 @@ namespace ARdomDash
         {
             if (!_currentCell.CompareTag(Tags.TURN_RIGHT_CELL) && !Stumbling)
             {
-                // _animator.SetTrigger("stumble");
-                _player.state = PlayerState.Stumbling;
+                Stumble();
                 return;
             }
 
@@ -402,7 +415,6 @@ namespace ARdomDash
         {
             if (!_currentCell.CompareTag(Tags.TURN_LEFT_CELL) && !Stumbling)
             {
-                // _animator.SetTrigger("stumble");
                 _player.state = PlayerState.Stumbling;
                 return;
             }
@@ -425,6 +437,7 @@ namespace ARdomDash
                 if (other.gameObject.transform.position != _currentCell.transform.position)
                 {
                     Debug.Log($"Passed cell in pos: {other.gameObject.transform.position}");
+                    _session.meters += 1;
                     OnCellPassed?.Invoke();
                 }
             }
@@ -470,6 +483,7 @@ namespace ARdomDash
             if (reward.CompareTag(Tags.DIAMOND_YELLOW))
             {
                 _session.rewards += 1;
+                SoundJukebox.Instance.PlaySound(GameSound.GLASS_CLING);
                 reward.GetComponent<RewardController>().Collect();
             }
             else if (reward.CompareTag(Tags.DIAMOND_GREEN))
@@ -477,6 +491,7 @@ namespace ARdomDash
                 if (Jumping)
                 {
                     _session.rewards += 5;  
+                    SoundJukebox.Instance.PlaySound(GameSound.METAL_CLING);
                     reward.GetComponent<RewardController>().Collect();   
                 }           
             }
@@ -501,9 +516,37 @@ namespace ARdomDash
             _player.state = PlayerState.SlowlyDyingForward;
         }
 
+        public void OnSlowlyDyingForwardEnded()
+        {
+            _player.state = PlayerState.Dead;
+        }
+
         private void EnableObstacleCollider(string collider, bool value)
         {
             transform.Find(collider).gameObject.SetActive(value);
+        }
+
+        private void Freeze()
+        {
+            GetComponent<Rigidbody>().constraints = RigidbodyConstraints.FreezeAll;
+        }
+
+        private void Unfreeze()
+        {
+            GetComponent<Rigidbody>().constraints = RigidbodyConstraints.FreezeRotation;
+        }
+
+        public void Stumble()
+        {
+            _player.state = PlayerState.Stumbling;
+            _speed = _STUMBLE_SPEED;
+        }
+
+        public void OnStumbleEnd()
+        {
+            // That's something teeeeeeerrible
+            _player.state = PlayerState.Running;
+            _speed = _RUN_SPEED;
         }
     }
 }

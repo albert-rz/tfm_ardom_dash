@@ -30,19 +30,25 @@ namespace ARdomDash
 
         // Current plane prefab in use
         private GameObject _currentPlane;
+
+        private AudioSource _music;
         
         private void Awake()
         {
             // Get settings
             _session = Utils.LoadSession();
             _player = Utils.LoadPlayerSettings();
+
+            // Setup music
+            _music = gameObject.AddComponent<AudioSource>();
+            _music.loop = true;
+            _music.volume = 0.1f;
+            _music.clip = Resources.Load<AudioClip>("Music/GameSceneSong");
         }
 
         void Start()
         {
-            // Check subscriptable objects
-            Debug.Log($"Session found: {_session != null}");
-            Debug.Log($"Plane prefab found: {_planePrefab != null}");
+            _music.Play();
 
             #if UNITY_EDITOR
             Debug.Log("Within Unity Editor - Instantiating _planePrefab");
@@ -74,6 +80,23 @@ namespace ARdomDash
 
         void Update()
         {
+            // Update (pause/play) music
+            if (_session.musicEnabled)
+            {
+                if (!_music.isPlaying)
+                    _music.Play();
+            }
+            else
+            {
+                if (_music.isPlaying)
+                    _music.Pause();
+            }
+
+            // Very dirty, but check missions in right here
+            // I know it's not the best place, but TFM finishes in some hours
+            _session.achievedMission1 = _session.rewards >= 50;
+            _session.achievedMission2 = _session.meters >= 100;
+
             _currentPlane = _planePrefab;
 
             switch (_session.state)

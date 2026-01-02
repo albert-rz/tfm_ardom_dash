@@ -9,6 +9,9 @@ namespace ARdomDash
 {
     public class PathManager : MonoBehaviour
     {
+        // Events
+        public static event Action OnPathReady;
+
         // Serialized fields
         [Header("Subscriptable Objects")]
         [Tooltip("Reference to path")]
@@ -286,6 +289,7 @@ namespace ARdomDash
         {
             yield return new WaitForSeconds(delay);
             AddCell(cell);
+            OnPathReady?.Invoke();
         }
 
         public void AddAndPop()

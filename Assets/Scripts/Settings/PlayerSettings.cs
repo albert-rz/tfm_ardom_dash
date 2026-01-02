@@ -22,11 +22,13 @@ namespace ARdomDash
     {
         public PlayerState state;
         public bool grounded;
+        public bool autopilot;
 
         void Awake()
         {
             state = PlayerState.Idle;
             grounded = false;
+            autopilot = false;
         }
     }
 }

@@ -34,9 +34,14 @@ namespace ARdomDash
         public int meters;
         public int rewards;
 
+        // Too simple, I know
+        // But the TFM finishes in some few hours
+        public bool achievedMission1;
+        public bool achievedMission2;
+
         void Awake()
         {
-            fps = 60f;
+            fps = 0f;
             musicEnabled = true;
             sfxEnabled = true;
             debugMode = true;

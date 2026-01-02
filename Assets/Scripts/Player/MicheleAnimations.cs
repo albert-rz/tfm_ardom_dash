@@ -4,8 +4,7 @@ namespace ARdomDash
 {
     public class MicheleAnimations : MonoBehaviour
     {
-        // [SerializeField]
-        // [Tooltip("Reference to parent object with character controller")]
+        // Private fields
         private PlayerController _controller;
 
         void Start()
@@ -40,6 +39,42 @@ namespace ARdomDash
         {
             Debug.Log("Drown animation ended");
             _controller.OnDrown();
+        }
+
+        public void OnLeftStep()
+        {
+            SoundJukebox.Instance.PlaySound(GameSound.STEP);
+        }
+
+        public void OnRightStep()
+        {
+            SoundJukebox.Instance.PlaySound(GameSound.STEP);
+        }
+
+        public void OnJumpLand()
+        {
+            SoundJukebox.Instance.PlaySound(GameSound.JUMP_LAND);
+        }
+
+        public void OnScream()
+        {
+            SoundJukebox.Instance.PlaySound(GameSound.SCREAM);
+        }
+
+        public void OnWaterSplash()
+        {
+            SoundJukebox.Instance.PlaySound(GameSound.WATER_SPLASH);
+        }
+
+        public void OnStumbleEnd()
+        {
+            // That's something teeeeeeerrible to 
+            _controller.OnStumbleEnd();
+        }
+
+        public void OnSlowlyDyingForwardEnded()
+        {
+            _controller.OnSlowlyDyingForwardEnded();
         }
     }
 }

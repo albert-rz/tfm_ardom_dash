@@ -14,11 +14,6 @@ namespace ARdomDash
         void Awake()
         {
             _pivotPoint = transform.Find("PivotPoint");
-            
-            if (_pivotPoint == null)
-            {
-                Debug.LogError("PivotPoint not found in SwiperRoll");
-            }
         }
 
         void Start()
@@ -53,6 +48,8 @@ namespace ARdomDash
             {
                 Debug.Log("SwiperRoll hit by Player");
                 _isRotating = true;
+                
+                SoundJukebox.Instance.PlaySound(GameSound.SWIPER_ROLL);
             }
         }
     }

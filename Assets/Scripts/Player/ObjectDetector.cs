@@ -25,6 +25,11 @@ namespace ARdomDash
 
         void OnTriggerEnter(Collider other)
         {
+            if (string.IsNullOrWhiteSpace(_detectionTag))
+            {
+                return;
+            }
+
             if (other.CompareTag(_detectionTag))
             {
                 Debug.Log($"New detection: {_detectionTag} by: {gameObject.name}");

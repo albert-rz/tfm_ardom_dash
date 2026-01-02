@@ -31,6 +31,14 @@ namespace ARdomDash
         [SerializeField]
         private TextMeshProUGUI _showExtrasText;
 
+        [Tooltip("Reference to music enabled text")]
+        [SerializeField]
+        private TextMeshProUGUI _musicEnabledText;
+
+        [Tooltip("Reference to sfx enabled text")]
+        [SerializeField]
+        private TextMeshProUGUI _sfxEnabledText;
+
         // Scriptable objects
         private SessionSettings _session;
         private PlayerSettings _player;
@@ -49,6 +57,8 @@ namespace ARdomDash
             _playerStateText.text = $"Player: {_player.state}";
             _groundedText.text = $"Grounded: {_player.grounded}";
             _showExtrasText.text = $"Show extras: {_session.showExtras}";
+            _musicEnabledText.text = $"Music enabled: {_session.musicEnabled}";
+            _sfxEnabledText.text = $"SFX enabled: {_session.sfxEnabled}";
         }
     }
 }

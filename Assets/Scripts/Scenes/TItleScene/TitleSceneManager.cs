@@ -92,5 +92,10 @@ namespace ARdomDash
             SceneManager.LoadScene("GameScene");
             #endif
         }
+
+        public void OnMissions()
+        {
+            SceneManager.LoadScene("MissionsScene");
+        }
     }
 }

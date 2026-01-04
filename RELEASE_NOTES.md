@@ -1,6 +1,16 @@
 # Release notes
 
-## 0.3.0 (2024-12-16)
+## 0.4.0 (2025-01-04)
+
+### 🚀 New Features
+
+* Improved collision detections.
+* Added rewards and obstacles.
+* Added mission scene (first approach).
+* Added continue modal after dying.
+* Added sounds.
+
+## 0.3.0 (2025-12-16)
 
 ### 🚀 New Features
 

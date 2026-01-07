@@ -68,7 +68,7 @@ namespace ARdomDash
             /// <summary>
             /// Show scale and rotate hints
             /// </summary>
-            Scale
+            // Scale
         }
 
         // Serialized fields
@@ -131,7 +131,8 @@ namespace ARdomDash
             
             _modal.SetActive(true);
 
-            if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame && !m_AllGoalsFinished && (m_CurrentGoal.CurrentGoal == OnboardingGoals.FindSurfaces || m_CurrentGoal.CurrentGoal == OnboardingGoals.Hints || m_CurrentGoal.CurrentGoal == OnboardingGoals.Scale))
+            // if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame && !m_AllGoalsFinished && (m_CurrentGoal.CurrentGoal == OnboardingGoals.FindSurfaces || m_CurrentGoal.CurrentGoal == OnboardingGoals.Hints || m_CurrentGoal.CurrentGoal == OnboardingGoals.Scale))
+            if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame && !m_AllGoalsFinished && (m_CurrentGoal.CurrentGoal == OnboardingGoals.FindSurfaces || m_CurrentGoal.CurrentGoal == OnboardingGoals.Hints))
             {
                 if (m_CurrentCoroutine != null)
                 {
@@ -174,10 +175,10 @@ namespace ARdomDash
             {
                 m_CurrentCoroutine = StartCoroutine(WaitUntilNextCard(6f));
             }
-            else if (m_CurrentGoal.CurrentGoal == OnboardingGoals.Scale)
-            {
-                m_CurrentCoroutine = StartCoroutine(WaitUntilNextCard(8f));
-            }
+            // else if (m_CurrentGoal.CurrentGoal == OnboardingGoals.Scale)
+            // {
+            //     m_CurrentCoroutine = StartCoroutine(WaitUntilNextCard(8f));
+            // }
             else if (m_CurrentGoal.CurrentGoal == OnboardingGoals.TapSurface)
             {
                 m_SurfacesTapped = 0;
@@ -241,12 +242,12 @@ namespace ARdomDash
 
             var tapSurfaceGoal = new Goal(OnboardingGoals.TapSurface);
             var translateHintsGoal = new Goal(OnboardingGoals.Hints);
-            var scaleHintsGoal = new Goal(OnboardingGoals.Scale);
+            // var scaleHintsGoal = new Goal(OnboardingGoals.Scale);
             var rotateHintsGoal = new Goal(OnboardingGoals.Hints);
 
             m_OnboardingGoals.Enqueue(tapSurfaceGoal);
             m_OnboardingGoals.Enqueue(translateHintsGoal);
-            m_OnboardingGoals.Enqueue(scaleHintsGoal);
+            // m_OnboardingGoals.Enqueue(scaleHintsGoal);
             m_OnboardingGoals.Enqueue(rotateHintsGoal);
 
             m_CurrentGoal = m_OnboardingGoals.Dequeue();

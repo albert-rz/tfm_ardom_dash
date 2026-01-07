@@ -44,6 +44,9 @@ namespace ARdomDash
         public bool Moving => Jumping || Running || Rolling || Stumbling;
         public bool Grounded => _player.grounded;
 
+        public bool Dying => _player.state == PlayerState.DyingForward || _player.state == PlayerState.SlowlyDyingForward || _player.state == PlayerState.Falling;
+        public bool Dead => _player.state == PlayerState.Dead;
+
         public void OnEnable()
         {
             // Init events
@@ -154,6 +157,8 @@ namespace ARdomDash
 
             _session.meters = 0;
             _session.rewards = 0;
+
+            Unfreeze();
         }
 
         void Update()
@@ -194,6 +199,8 @@ namespace ARdomDash
             if (!Grounded && !Jumping)
             {
                 _player.state = PlayerState.Falling;
+                Freeze();
+                return;
             }
 
             if (_targetPosition != null)
@@ -243,9 +250,8 @@ namespace ARdomDash
                 return;
             }
 
+            Debug.Log($"Updating animator from {_prevState} to : {_player.state }");
             _prevState = _player.state ;
-
-            Debug.Log($"Updating animator to state: {_player.state }");
 
             // ClearAllTriggers();
 
@@ -321,6 +327,12 @@ namespace ARdomDash
                 return;
             }
 
+            if (Dying || Dead)
+            {
+                Debug.Log("Skip because character is about to die");
+                return;
+            }
+
             Debug.Log("Jump!");
             _player.state = PlayerState.Jumping;
 
@@ -342,9 +354,15 @@ namespace ARdomDash
 
         public void Roll()
         {
-            if (_player.state != PlayerState.Running)
+            if (!Running)
             {
                 Debug.Log($"Skip roll because character is not running - state: {_player.state}");
+                return;
+            }
+
+            if (Dying || Dead)
+            {
+                Debug.Log("Skip because character is about to die");
                 return;
             }
 
@@ -382,9 +400,15 @@ namespace ARdomDash
 
         public void OnSwipeRight()
         {
-            if (!_currentCell.CompareTag(Tags.TURN_RIGHT_CELL) && !Stumbling)
+            if (Dying || Dead)
             {
-                Stumble();
+                Debug.Log($"Skip because character is about to die");
+                return;
+            }
+
+            if (!_currentCell.CompareTag(Tags.TURN_RIGHT_CELL))
+            {
+                // Stumble();
                 return;
             }
 
@@ -413,9 +437,15 @@ namespace ARdomDash
 
         public void OnSwipeLeft()
         {
-            if (!_currentCell.CompareTag(Tags.TURN_LEFT_CELL) && !Stumbling)
+            if (Dying || Dead)
             {
-                _player.state = PlayerState.Stumbling;
+                Debug.Log("Skip because character is about to die");
+                return;
+            }
+
+            if (!_currentCell.CompareTag(Tags.TURN_LEFT_CELL))
+            {
+                // Stumble();
                 return;
             }
 
@@ -504,6 +534,7 @@ namespace ARdomDash
         public void DieForward()
         {
             _player.state = PlayerState.DyingForward;
+            Freeze();
         }
 
         public void OnDieForwardEnded()
@@ -514,6 +545,7 @@ namespace ARdomDash
         public void SlowlyDieForward()
         {
             _player.state = PlayerState.SlowlyDyingForward;
+            Freeze();
         }
 
         public void OnSlowlyDyingForwardEnded()
